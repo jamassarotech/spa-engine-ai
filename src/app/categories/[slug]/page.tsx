@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/lib/api/categories";
+import { getRadarEntries } from "@/lib/api/radar";
+import { LatestRadar } from "@/components/category/LatestRadar";
 import { Header } from "@/components/layout/Header";
 import { FilterPills } from "@/components/category/FilterPills";
 import { StarterQuestions } from "@/components/category/StarterQuestions";
@@ -47,6 +49,11 @@ export default async function CategoryPage({
   const type = first(searchParams.type);
   const category = await getCategoryBySlug(params.slug, { brand, type });
   if (!category) notFound();
+  // The radar block is optional: a Radar outage must not break the Category page
+  const radarEntries = await getRadarEntries({
+    category: category.slug,
+    limit: 3,
+  }).catch(() => []);
 
   const href = (next: { brand?: string; type?: string }) => {
     const qs = new URLSearchParams();
@@ -171,6 +178,12 @@ export default async function CategoryPage({
                 ))}
               </ul>
             )}
+
+            <LatestRadar
+              categoryName={category.name}
+              categorySlug={category.slug}
+              entries={radarEntries}
+            />
           </div>
         </div>
       </main>

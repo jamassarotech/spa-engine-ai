@@ -312,6 +312,10 @@ export interface RadarEntry {
   sourceUrl: string;
   publishedAt: string;
   status: "live" | "hidden";
+  /** Products we hold that the entry is about */
+  relatedProducts: { slug: string; name: string }[];
+  /** Research Reports on those Products */
+  relatedReports: { slug: string; title: string }[];
 }
 
 // ---------------------------------------------------------------------------
