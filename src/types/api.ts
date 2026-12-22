@@ -223,6 +223,8 @@ export interface Category {
   name: string;
   productTypes: CategoryFilterOption[];
   brands: CategoryFilterOption[];
+  /** Default questions that start a search */
+  starterQuestions: string[];
 }
 
 export interface CategoryProduct {
