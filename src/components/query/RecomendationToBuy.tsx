@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { Card } from "@/components/ui/Card";
 import { RecommendationToBuyProps } from "@/types/components";
+import { DealScoreBadge } from "@/components/product/DealScore";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils/cn";
 
@@ -64,6 +65,15 @@ export function RecommendationToBuy({
               </div>
 
               <p className="text-green-800 mb-4">{rec.summary}</p>
+
+              {rec.dealScore && (
+                <p className="mb-2">
+                  <DealScoreBadge dealScore={rec.dealScore} />
+                  <span className="block text-xs text-green-900">
+                    {rec.dealScore.explanation}
+                  </span>
+                </p>
+              )}
 
               <p className="text-sm text-green-900 mb-4">
                 {rec.offers.length === 0

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/lib/api/products";
 import { Header } from "@/components/layout/Header";
 import { SaveButton } from "@/components/saved/SaveButton";
+import { DealScorePanel } from "@/components/product/DealScore";
 import { OffersTable } from "@/components/product/OffersTable";
 import { JsonLd } from "@/lib/utils/jsonLd";
 import { formatPrice } from "@/lib/utils/formatPrice";
@@ -85,6 +86,7 @@ export default async function ProductPage({ params }: PageProps) {
             Offers from {product.offers.length === 1 ? "1 Vendor" : `${product.offers.length} Vendors`}
             , ordered by price and availability.
           </p>
+          <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
           <p className="text-xs text-secondary mt-4">
             Prices are checked automatically and may have changed since. Always

@@ -87,45 +87,17 @@ export function generateArticleSchema(data: QueryResult, slug: string) {
 
 /**
  * Generate Review JSON-LD for Query Pages
+ * Carries no rating: a star value or review count would not come from stored data.
  */
 export function generateReviewSchema(data: QueryResult) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
   const ogImageUrl = `${baseUrl}/api/og?title=${encodeURIComponent(data.summary.title)}&type=query`;
-  const ratingValue =
-    data.metadata.confidence === "high"
-      ? "5"
-      : data.metadata.confidence === "medium"
-        ? "4"
-        : "3";
-
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: data.summary.title,
     image: [ogImageUrl],
     description: data.summary.verdict.slice(0, 200),
-    review: {
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: ratingValue,
-        bestRating: "5",
-        worstRating: "1",
-      },
-      author: {
-        "@type": "Organization",
-        name: "Deal Advisor",
-        url: baseUrl,
-      },
-      reviewBody: data.summary.verdict,
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: ratingValue,
-      reviewCount: "1",
-      bestRating: "5",
-      worstRating: "1",
-    },
   };
 }
 
