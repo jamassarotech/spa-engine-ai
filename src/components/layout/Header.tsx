@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
+import { headerLinkClass } from "@/components/auth/headerLinkClass";
 import { themeStyle } from "@/lib/categoryThemes";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 
@@ -26,6 +27,7 @@ export function Header({ minimal = false, theme }: HeaderProps) {
         {/* Logo / Brand */}
         <Link
           href="/"
+          aria-label={themed ? "Deal Advisor home" : undefined}
           className="flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
           {themed ? (
@@ -39,10 +41,9 @@ export function Header({ minimal = false, theme }: HeaderProps) {
                 className="h-8 w-8"
                 priority
               />
-              <span className="text-xl font-extrabold tracking-tight">
+              <span className="text-xl font-extrabold tracking-tight" aria-hidden="true">
                 <span className="text-[color:var(--cat-accent)]">Deal</span>
                 <span className="text-[color:var(--cat-text)]">Advisor</span>
-                <span className="sr-only"> home</span>
               </span>
             </>
           ) : (
@@ -61,11 +62,7 @@ export function Header({ minimal = false, theme }: HeaderProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/radar"
-            className={
-              themed
-                ? "text-sm font-medium text-[color:var(--cat-text)] hover:text-[color:var(--cat-accent)] transition-colors"
-                : "text-sm font-medium text-primary hover:text-accent transition-colors"
-            }
+            className={`text-sm ${headerLinkClass(themed)}`}
           >
             Tech Radar
           </Link>
