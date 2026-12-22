@@ -11,3 +11,8 @@ export function safeHttpUrl(url: string | null | undefined): string | null {
     return null;
   }
 }
+
+/** The images whose URL is a plain web link (image links come from a third-party aggregator). */
+export function safeImages<T extends { url: string }>(images: T[]): T[] {
+  return images.filter((image) => safeHttpUrl(image.url) !== null);
+}

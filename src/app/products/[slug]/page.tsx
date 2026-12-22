@@ -11,7 +11,7 @@ import { OffersTable } from "@/components/product/OffersTable";
 import { ProductEvidence } from "@/components/product/ProductEvidence";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
 import { RelatedContent } from "@/components/product/RelatedContent";
-import { safeHttpUrl } from "@/lib/utils/safeUrl";
+import { safeHttpUrl, safeImages } from "@/lib/utils/safeUrl";
 import { JsonLd } from "@/lib/utils/jsonLd";
 import { formatPrice } from "@/lib/utils/formatPrice";
 
@@ -51,11 +51,16 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound();
   // The chart is an extra: the page still renders when the history cannot be read
   const history = await getPriceHistory(params.slug).catch(() => null);
-  const evidence = await getProductEvidence(params.slug).catch(() => null);
+  // Evidence is an extra too. A failed read is logged and the section is left out: it must not
+  // look like "no research yet", which is only shown when the API says researched: false
+  const evidence = await getProductEvidence(params.slug).catch((error: unknown) => {
+    console.error(`[Product page] Could not read evidence for ${params.slug}:`, error);
+    return null;
+  });
 
   // Offers with a link that is not plain http(s) never reach structured data
   const schemaOffers = product.offers.filter((offer) => safeHttpUrl(offer.url));
-  const shownImages = (product.images ?? []).filter((i) => safeHttpUrl(i.url));
+  const shownImages = safeImages(product.images);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -106,7 +111,7 @@ export default async function ProductPage({ params }: PageProps) {
           <div className="mb-6">
             <TrackButton slug={product.slug} />
           </div>
-          <ProductMedia images={product.images ?? []} specs={product.specs ?? []} />
+          <ProductMedia images={product.images} specs={product.specs} />
           <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
           {history && <PriceHistoryChart points={history.points} />}

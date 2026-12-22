@@ -2,41 +2,40 @@ import Link from "next/link";
 import { safeHttpUrl } from "@/lib/utils/safeUrl";
 import { slugify } from "@/lib/utils/slugify";
 import { formatLastUpdated } from "@/lib/utils/formatDate";
-import type { ProductEvidence as ProductEvidenceData } from "@/types/api";
+import { ExternalLink } from "@/components/ui/ExternalLink";
+import { CARD_SURFACE } from "@/components/ui/Card";
+import type { ProductEvidence as ProductEvidenceData, Severity } from "@/types/api";
 
-const SEVERITY_LABEL = { high: "High", medium: "Medium", low: "Low" } as const;
+const SEVERITY_LABEL: Record<Severity, string> = { high: "High", medium: "Medium", low: "Low" };
+
+const CLAIM_HEADING = {
+  pro: "text-success",
+  con: "text-danger",
+} as const;
 
 function Claims({
   title,
   claims,
-  tone,
+  variant,
 }: {
   title: string;
   claims: ProductEvidenceData["pros"];
-  tone: string;
+  variant: keyof typeof CLAIM_HEADING;
 }) {
   if (claims.length === 0) return null;
   return (
     <div>
-      <h3 className={`text-sm font-bold uppercase tracking-wider mb-2 ${tone}`}>{title}</h3>
+      <h3 className={`text-sm font-bold uppercase tracking-wider mb-2 ${CLAIM_HEADING[variant]}`}>{title}</h3>
       <ul className="space-y-2">
         {claims.map((claim) => {
-          const sources = claim.sources
-            .map((url) => ({ url, href: safeHttpUrl(url) }))
-            .filter((s): s is { url: string; href: string } => s.href !== null);
+          const sources = claim.sources.filter((url) => safeHttpUrl(url) !== null);
           return (
             <li key={claim.point} className="text-sm text-primary">
               {claim.point}
-              {sources.map((s, i) => (
-                <a
-                  key={s.url}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="ml-1 text-xs text-accent hover:underline"
-                >
+              {sources.map((url, i) => (
+                <ExternalLink key={url} href={url} className="ml-1 text-xs text-accent hover:underline">
                   [source{sources.length > 1 ? ` ${i + 1}` : ""}]
-                </a>
+                </ExternalLink>
               ))}
             </li>
           );
@@ -46,12 +45,23 @@ function Claims({
   );
 }
 
+/** What to tell the reader when a researched Product's claims are left out. */
+function hiddenClaimsNote(evidence: ProductEvidenceData): string | null {
+  if (evidence.hiddenClaims === "multiple_products") {
+    return "This Research Report compares several Products, so its pros, cons and warnings are not shown here as if they were about this one. Read the full report for them.";
+  }
+  if (evidence.hiddenClaims === "unverified") {
+    return "This Research Report's claims could not be checked, so its pros, cons and warnings are not shown. The videos and quotes below are real; read the full report with care.";
+  }
+  return null;
+}
+
 /**
  * What reviewers and the community say about a Product. Everything here comes from the
  * Research Report that covers the Product; each claim links to its source.
+ * Renders nothing when the evidence could not be read (null): that is not "no research yet".
  */
 export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | null }) {
-  // The Product page still works when the evidence could not be read
   if (!evidence) return null;
 
   if (!evidence.researched || !evidence.report) {
@@ -78,12 +88,9 @@ export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | 
   }
 
   const { report } = evidence;
-  const videos = evidence.videos
-    .map((v) => ({ ...v, href: safeHttpUrl(v.url) }))
-    .filter((v): v is typeof v & { href: string } => v.href !== null);
-  const quotes = evidence.quotes
-    .map((q) => ({ ...q, href: safeHttpUrl(q.url) }))
-    .filter((q): q is typeof q & { href: string } => q.href !== null);
+  const note = hiddenClaimsNote(evidence);
+  const videos = evidence.videos.filter((v) => safeHttpUrl(v.url) !== null);
+  const quotes = evidence.quotes.filter((q) => safeHttpUrl(q.url) !== null);
 
   return (
     <section aria-labelledby="product-evidence" className="mb-8">
@@ -91,12 +98,12 @@ export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | 
         What reviewers say
       </h2>
       <p className="text-sm text-secondary mb-4">
-        From the research report{" "}
+        From the Research Report{" "}
         <Link href={`/q/${report.slug}`} className="text-accent hover:underline">
           &ldquo;{report.query}&rdquo;
         </Link>
         , updated {formatLastUpdated(report.generatedAt)}.
-        {!evidence.verified && " Its claims could not be fully checked, so treat them with care."}
+        {note && ` ${note}`}
       </p>
 
       {videos.length > 0 && (
@@ -106,15 +113,10 @@ export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | 
           </h3>
           <ul className="grid gap-3 sm:grid-cols-3">
             {videos.map((v) => (
-              <li key={v.url} className="border border-border rounded-xl p-4 shadow-card">
-                <a
-                  href={v.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="font-medium text-primary hover:text-accent text-sm"
-                >
+              <li key={v.url} className={`${CARD_SURFACE} p-4 shadow-card`}>
+                <ExternalLink href={v.url} className="font-medium text-primary hover:text-accent text-sm">
                   {v.title}
-                </a>
+                </ExternalLink>
                 <p className="text-xs text-secondary mt-1">
                   {v.channel}
                   {v.views !== null && ` · ${v.views.toLocaleString("en-US")} views`}
@@ -126,8 +128,8 @@ export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | 
       )}
 
       <div className="grid gap-6 sm:grid-cols-2 mb-6">
-        <Claims title="Pros" claims={evidence.pros} tone="text-success" />
-        <Claims title="Cons" claims={evidence.cons} tone="text-danger" />
+        <Claims title="Pros" claims={evidence.pros} variant="pro" />
+        <Claims title="Cons" claims={evidence.cons} variant="con" />
       </div>
 
       {evidence.warnings.length > 0 && (
@@ -160,14 +162,9 @@ export function ProductEvidence({ evidence }: { evidence: ProductEvidenceData | 
                   &ldquo;{q.text}&rdquo;
                   <footer className="text-xs text-secondary mt-1">
                     {q.author}, {q.source}{" "}
-                    <a
-                      href={q.href}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="text-accent hover:underline"
-                    >
+                    <ExternalLink href={q.url} className="text-accent hover:underline">
                       [source]
-                    </a>
+                    </ExternalLink>
                   </footer>
                 </blockquote>
               </li>
