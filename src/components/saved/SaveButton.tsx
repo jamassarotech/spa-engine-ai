@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSignInHref } from "@/components/auth/useSignInHref";
 import { useAuthGatedToggle } from "@/components/shared/useAuthGatedToggle";
 import { listSaved, saveItem, unsaveItem } from "@/lib/api/saved";
 import { cn } from "@/lib/utils/cn";
@@ -21,6 +22,7 @@ export function SaveButton({ type, slug, className }: SaveButtonProps) {
     errorMessage: "Could not update. Try again.",
   });
 
+  const signInHref = useSignInHref();
   const base =
     "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors";
 
@@ -29,7 +31,7 @@ export function SaveButton({ type, slug, className }: SaveButtonProps) {
   if (!user) {
     return (
       <Link
-        href="/auth/signin"
+        href={signInHref}
         className={cn(base, "border-border text-primary hover:border-accent hover:text-accent", className)}
       >
         Sign in to save

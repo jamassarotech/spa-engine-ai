@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { safeReturnPath } from "@/lib/auth/returnPath";
 import { requestMagicLink } from "@/lib/api/auth";
 import { Card } from "@/components/ui/Card";
 
 export function SignInForm() {
+  const returnTo = safeReturnPath(useSearchParams().get("next"));
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -19,7 +22,7 @@ export function SignInForm() {
     setIsSending(true);
     setError(null);
     try {
-      await requestMagicLink(address);
+      await requestMagicLink(address, returnTo);
       setSentTo(address);
     } catch (err) {
       setError(

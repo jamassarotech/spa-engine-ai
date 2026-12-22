@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSignInHref } from "@/components/auth/useSignInHref";
 import { getPriceActivity, getTrackedProducts, untrackProduct } from "@/lib/api/tracking";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
@@ -11,6 +12,7 @@ import type { PriceActivityItem, TrackedProduct } from "@/types/api";
 /** Tracked Products and the "Price activity" panel. */
 export function TrackedClient() {
   const { user, isLoading } = useAuth();
+  const signInHref = useSignInHref();
   const [products, setProducts] = useState<TrackedProduct[] | null>(null);
   const [activity, setActivity] = useState<PriceActivityItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function TrackedClient() {
   if (!user) {
     return (
       <p className="text-secondary bg-subtle border border-border rounded-xl p-6">
-        <Link href="/auth/signin" className="text-accent font-medium">
+        <Link href={signInHref} className="text-accent font-medium">
           Sign in
         </Link>{" "}
         to see the Products you track.

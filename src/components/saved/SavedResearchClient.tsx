@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSignInHref } from "@/components/auth/useSignInHref";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { TrustIndicator } from "@/components/shared/TrustIndicator";
@@ -91,6 +92,7 @@ function SavedCard({
 
 export function SavedResearchClient() {
   const { user, isLoading: authLoading } = useAuth();
+  const signInHref = useSignInHref();
   const [items, setItems] = useState<SavedItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,7 +129,7 @@ export function SavedResearchClient() {
       <div className="py-16 text-center">
         <p className="text-secondary mb-4">Sign in to see your saved research.</p>
         <Link
-          href="/auth/signin"
+          href={signInHref}
           className="px-6 py-3 bg-accent text-white rounded-xl hover:bg-accent-hover transition-colors font-medium"
         >
           Sign in
