@@ -211,3 +211,17 @@ export interface Product {
   name: string;
   offers: Offer[];
 }
+
+// ---------------------------------------------------------------------------
+// Auth (magic-link sign-in)
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  id: string;
+  email: string;
+}
+
+export interface VerifyResponse {
+  sessionToken: string;
+  user: AuthUser;
+}
