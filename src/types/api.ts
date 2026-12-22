@@ -268,7 +268,9 @@ export interface RadarEntry {
   sourceUrl: string;
   publishedAt: string;
   status: "live" | "hidden";
+}
 
+// ---------------------------------------------------------------------------
 // Saved Research
 // ---------------------------------------------------------------------------
 
