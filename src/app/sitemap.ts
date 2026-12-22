@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
-    ...["tvs", "tech"].map((slug) => ({
+    ...["tvs", "tech", "video-games"].map((slug) => ({
       url: `${baseUrl}/categories/${slug}`,
       lastModified: new Date(),
       changeFrequency: "daily" as const,

@@ -23,7 +23,7 @@ export async function CategoryTiles() {
       >
         Browse Categories
       </h2>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
         {categories.map((category) => (
           <li key={category.slug}>
             <Link
