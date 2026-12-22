@@ -5,6 +5,7 @@ import { getProductBySlug } from "@/lib/api/products";
 import { Header } from "@/components/layout/Header";
 import { TrackButton } from "@/components/tracking/TrackButton";
 import { SaveButton } from "@/components/saved/SaveButton";
+import { DealScorePanel } from "@/components/product/DealScore";
 import { OffersTable } from "@/components/product/OffersTable";
 import { JsonLd } from "@/lib/utils/jsonLd";
 import { formatPrice } from "@/lib/utils/formatPrice";
@@ -89,6 +90,7 @@ export default async function ProductPage({ params }: PageProps) {
           <div className="mb-6">
             <TrackButton slug={product.slug} />
           </div>
+          <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
           <p className="text-xs text-secondary mt-4">
             Prices are checked automatically and may have changed since. Always

@@ -196,6 +196,29 @@ export interface Offer {
   isStale: boolean;
 }
 
+export interface DealScoreComponent {
+  key: "price" | "sentiment" | "availability";
+  label: string;
+  /** Percent weight of this input in the score. */
+  weight: number;
+  value: number;
+  detail: string;
+}
+
+/** Null when an input (price history, report evidence, Offers) is missing. */
+export interface DealScore {
+  value: number;
+  explanation: string;
+  components: DealScoreComponent[];
+}
+
+/** Figures counted from stored data (GET /api/counts). */
+export interface SiteCounts {
+  reportsCompleted: number;
+  sourcesAnalysed: number;
+  productsTracked: number;
+}
+
 /** A Product as listed on a Research Report. */
 export interface ReportProduct {
   slug: string;
@@ -203,6 +226,7 @@ export interface ReportProduct {
   summary: string;
   score: number;
   offers: Offer[];
+  dealScore: DealScore | null;
 }
 
 /** A Product page (GET /api/products/:slug). */
@@ -210,6 +234,7 @@ export interface Product {
   slug: string;
   name: string;
   offers: Offer[];
+  dealScore: DealScore | null;
 }
 
 // Categories (TVs, Tech)
