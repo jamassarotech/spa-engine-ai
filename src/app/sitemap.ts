@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.9,
     })),
+    {
+      url: `${baseUrl}/radar`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    },
     // Example query pages (in production, generate from database)
     {
       url: `${baseUrl}/q/is-lg-c4-worth-it`,

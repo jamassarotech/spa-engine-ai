@@ -297,6 +297,24 @@ export interface PriceActivityItem {
 }
 
 // ---------------------------------------------------------------------------
+// Tech Radar
+// ---------------------------------------------------------------------------
+
+export interface RadarEntry {
+  id: number;
+  category: CategoryFilterOption;
+  brand: CategoryFilterOption | null;
+  title: string;
+  summary: string;
+  /** Exact sentence from the source, or null */
+  quote: string | null;
+  sourcePortal: string;
+  sourceUrl: string;
+  publishedAt: string;
+  status: "live" | "hidden";
+}
+
+// ---------------------------------------------------------------------------
 // Saved Research
 // ---------------------------------------------------------------------------
 
