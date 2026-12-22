@@ -83,7 +83,7 @@ export function ReportProblem({ entryId }: { entryId: number }) {
         Cancel
       </button>
       {error && (
-        <span role="alert" className="text-error w-full">
+        <span role="alert" className="text-danger w-full">
           {error}
         </span>
       )}
