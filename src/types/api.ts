@@ -192,6 +192,8 @@ export interface Offer {
   url: string;
   isAffiliate: boolean;
   lastCheckedAt: string;
+  /** True when the price was last checked more than 24 hours ago. */
+  isStale: boolean;
 }
 
 /** A Product as listed on a Research Report. */
@@ -208,6 +210,30 @@ export interface Product {
   slug: string;
   name: string;
   offers: Offer[];
+}
+
+// Categories (TVs, Tech)
+export interface CategoryFilterOption {
+  slug: string;
+  name: string;
+}
+
+export interface Category {
+  slug: string;
+  name: string;
+  productTypes: CategoryFilterOption[];
+  brands: CategoryFilterOption[];
+}
+
+export interface CategoryProduct {
+  slug: string;
+  name: string;
+  brand: string | null;
+  productType: string | null;
+}
+
+export interface CategoryWithProducts extends Category {
+  products: CategoryProduct[];
 }
 
 // ---------------------------------------------------------------------------

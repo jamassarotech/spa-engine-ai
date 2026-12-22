@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { SearchHero } from "@/components/home/SearchHero";
 import { Header } from "@/components/layout/Header";
+import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { HistorySidebar } from "@/components/history/HistorySidebar";
 import {
   JsonLd,
@@ -49,6 +50,9 @@ export default function HomePage() {
             className="flex-1 flex flex-col items-center justify-center"
           >
             <SearchHero />
+            <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+              <CategoryTiles />
+            </div>
           </main>
         </div>
       </div>
