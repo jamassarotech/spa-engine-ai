@@ -10,21 +10,33 @@ interface FilterPillsProps {
 }
 
 /** A row of link pills: filtering is plain navigation, so it works server-side. */
-export function FilterPills({ label, allHref, active, options }: FilterPillsProps) {
+export function FilterPills({
+  label,
+  allHref,
+  active,
+  options,
+}: FilterPillsProps) {
   const pill = (isActive: boolean) =>
     cn(
       "px-4 py-2 rounded-full text-sm font-medium border transition-smooth",
       isActive
-        ? "bg-primary text-background border-primary"
-        : "bg-background text-primary border-border hover:border-secondary",
+        ? "bg-[color:var(--cat-accent)] text-[color:var(--cat-on-accent)] border-[color:var(--cat-accent)]"
+        : "bg-[color:var(--cat-surface)] text-[color:var(--cat-text)] border-[color:var(--cat-border)] hover:border-[color:var(--cat-accent)]",
     );
 
   return (
-    <nav aria-label={`Filter by ${label}`} className="flex flex-wrap items-center gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-secondary mr-2">
+    <nav
+      aria-label={`Filter by ${label}`}
+      className="flex flex-wrap items-center gap-2"
+    >
+      <span className="text-xs font-semibold uppercase tracking-wide text-[color:var(--cat-muted)] mr-2">
         {label}
       </span>
-      <Link href={allHref} className={pill(!active)} aria-current={!active ? "page" : undefined}>
+      <Link
+        href={allHref}
+        className={pill(!active)}
+        aria-current={!active ? "page" : undefined}
+      >
         All
       </Link>
       {options.map((o) => (
