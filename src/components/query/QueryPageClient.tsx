@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createQuery } from "@/lib/api/queries";
+import { streamSearch, SearchStreamError } from "@/lib/api/searchStream";
+import { initialProgress, reduceProgress, type ProgressState } from "@/lib/search/progress";
 import { deslugify } from "@/lib/utils/slugify";
 import { getUserId } from "@/lib/utils/userId";
 import { trackSearchComplete, trackError } from "@/lib/utils/analytics";
-import { SearchProgressAnimation } from "./SearchProgressAnimation";
+import { SearchProgress } from "./SearchProgress";
 import { QueryHeader } from "./QueryHeader";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { QuickVerdict } from "./QuickVerdict";
 import { ProsList } from "./ProsList";
 import { ConsList } from "./ConsList";
@@ -15,12 +17,15 @@ import { WarningsList } from "./WarningsList";
 import { QuotesSection } from "./QuotesSection";
 import { SourcesSection } from "./SourcesSection";
 import type { QueryResult } from "@/types/api";
-import { RecommendationToBuy } from "./RecomendationToBuy";
+import { ProductPicks } from "./ProductPicks";
 
 interface QueryPageClientProps {
   slug: string;
   initialData?: QueryResult | null;
 }
+
+const BUDGET_MESSAGE =
+  "We have reached today's research limit, so we can't start new research right now. Reports we already have still work. Please try again later.";
 
 export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
   const searchParams = useSearchParams();
@@ -30,54 +35,52 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
   const [data, setData] = useState<QueryResult | null>(initialData || null);
   const [isLoading, setIsLoading] = useState(isFreshSearch && !initialData);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [progress, setProgress] = useState<ProgressState>(initialProgress);
 
   useEffect(() => {
-    // If it's a fresh search and we don't have data, fetch it
-    if (isFreshSearch && !data) {
-      const startTime = Date.now();
+    // A fresh search streams real progress from the API, then shows the report
+    if (!isFreshSearch || data) return;
 
-      const fetchData = async () => {
-        try {
-          const queryText = deslugify(slug);
-          const userId = getUserId();
-          const result = await createQuery(queryText, userId);
-          setData(result);
-          setIsLoading(false);
+    const startTime = Date.now();
+    const queryText = deslugify(slug);
+    const controller = new AbortController();
+    setIsLoading(true);
+    setProgress(initialProgress);
 
-          // Track search completion with duration
-          const duration = Date.now() - startTime;
-          trackSearchComplete(queryText, duration);
+    streamSearch(
+      queryText,
+      getUserId(),
+      (event) => setProgress((prev) => reduceProgress(prev, event)),
+      controller.signal,
+    )
+      .then((result) => {
+        setData(result);
+        setIsLoading(false);
+        trackSearchComplete(queryText, Date.now() - startTime);
+        // Remove the 'fresh' param from URL after data is loaded
+        router.replace(`/q/${slug}`, { scroll: false });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        const budget = err instanceof SearchStreamError && err.code === "budget_exceeded";
+        const errorMessage = budget
+          ? BUDGET_MESSAGE
+          : err instanceof Error
+            ? err.message
+            : "Failed to fetch search results";
+        setError(errorMessage);
+        setErrorCode(budget ? "budget_exceeded" : null);
+        setIsLoading(false);
+        trackError(errorMessage, { slug, query: queryText });
+      });
 
-          // Remove the 'fresh' param from URL after data is loaded
-          router.replace(`/q/${slug}`, { scroll: false });
-        } catch (err) {
-          const errorMessage =
-            err instanceof Error
-              ? err.message
-              : "Failed to fetch search results";
-          setError(errorMessage);
-          setIsLoading(false);
-
-          // Track error
-          trackError(errorMessage, {
-            slug,
-            query: deslugify(slug),
-          });
-        }
-      };
-
-      // Add a minimum delay to show the animation (at least 5 seconds for all stages)
-      const minDelay = setTimeout(() => {
-        fetchData();
-      }, 5000);
-
-      return () => clearTimeout(minDelay);
-    }
+    return () => controller.abort();
   }, [isFreshSearch, data, slug, router]);
 
-  // Show loading animation for fresh searches
+  // Show live progress for fresh searches
   if (isLoading) {
-    return <SearchProgressAnimation />;
+    return <SearchProgress query={deslugify(slug)} progress={progress} />;
   }
 
   // Show error state
@@ -85,9 +88,11 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] py-12">
         <div className="max-w-md w-full space-y-4 text-center">
-          <div className="text-6xl">⚠️</div>
+          <div className="text-6xl">{errorCode === "budget_exceeded" ? "⏳" : "⚠️"}</div>
           <h2 className="text-2xl font-semibold text-primary">
-            Something went wrong
+            {errorCode === "budget_exceeded"
+              ? "Research limit reached"
+              : "Something went wrong"}
           </h2>
           <p className="text-secondary">{error}</p>
           <button
@@ -114,11 +119,15 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
     warnings,
     quotes,
     sources,
-    recommendations,
+    products,
   } = data;
-  console.log("Query result data:", data);
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Save / unsave */}
+      <div className="flex justify-end mb-4">
+        <SaveButton type="report" slug={slug} />
+      </div>
+
       {/* Query Header */}
       <QueryHeader
         title={summary.title}
@@ -143,7 +152,7 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
       <QuotesSection quotes={quotes} />
 
       {/* Recommendation */}
-      <RecommendationToBuy recommendations={recommendations} />
+      <ProductPicks products={products} />
 
       {/* Sources */}
       <SourcesSection

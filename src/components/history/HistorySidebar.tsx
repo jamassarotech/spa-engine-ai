@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getUserId } from "@/lib/utils/userId";
+import { useAuth } from "@/components/auth/AuthProvider";
 import {
   getRecentSearchHistory,
   getUserSearchHistory,
@@ -31,6 +32,9 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export function HistorySidebar() {
+  // Signed in: the account's history; otherwise this browser's anonymous history
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const ownerId = user?.id ?? null;
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [history, setHistory] = useState<SearchHistoryItem[]>([]);
@@ -42,12 +46,15 @@ export function HistorySidebar() {
 
   // Fetch search history on mount
   useEffect(() => {
+    if (isAuthLoading) return;
+
     async function fetchHistory() {
       try {
         setIsLoading(true);
         setError(null);
+        setPage(1);
 
-        const userId = getUserId();
+        const userId = ownerId ?? getUserId();
         const response = await getRecentSearchHistory(userId);
         setHistory(response.searches);
         setHasMore(response.hasMore);
@@ -60,7 +67,7 @@ export function HistorySidebar() {
     }
 
     fetchHistory();
-  }, []);
+  }, [ownerId, isAuthLoading]);
 
   // Load more search history
   const loadMore = async () => {
@@ -68,7 +75,7 @@ export function HistorySidebar() {
 
     try {
       setIsLoadingMore(true);
-      const userId = getUserId();
+      const userId = ownerId ?? getUserId();
       const nextPage = page + 1;
       const response = await getUserSearchHistory(userId, nextPage, 5);
 

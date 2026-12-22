@@ -15,7 +15,7 @@ export interface QueryResult {
   warnings: Warning[];
   quotes: Quote[];
   sources: Sources;
-  recommendations?: RecommendationProps[];
+  products?: ReportProduct[];
 }
 
 /**
@@ -179,12 +179,205 @@ export interface CreateSearchResponse {
   createdAt: string;
 }
 
-/***
- * Recommendation to Buy Props
+/**
+ * Offers and Products
  */
-export interface RecommendationProps {
-  amazonUrl: string;
+export type OfferAvailability = "in_stock" | "preorder" | "out_of_stock";
+
+export interface Offer {
+  vendor: string;
+  price: number;
+  currency: string;
+  availability: OfferAvailability;
+  url: string;
+  isAffiliate: boolean;
+  lastCheckedAt: string;
+  /** True when the price was last checked more than 24 hours ago. */
+  isStale: boolean;
+}
+
+export interface DealScoreComponent {
+  key: "price" | "sentiment" | "availability";
+  label: string;
+  /** Percent weight of this input in the score. */
+  weight: number;
+  value: number;
+  detail: string;
+}
+
+/** Null when an input (price history, report evidence, Offers) is missing. */
+export interface DealScore {
+  value: number;
+  explanation: string;
+  components: DealScoreComponent[];
+}
+
+/** Figures counted from stored data (GET /api/counts). */
+export interface SiteCounts {
+  reportsCompleted: number;
+  sourcesAnalysed: number;
+  productsTracked: number;
+}
+
+/** A Product as listed on a Research Report. */
+export interface ReportProduct {
+  slug: string;
   name: string;
-  score: number;
   summary: string;
+  score: number;
+  offers: Offer[];
+  dealScore: DealScore | null;
+}
+
+/** A Product page (GET /api/products/:slug). */
+export interface Product {
+  slug: string;
+  name: string;
+  offers: Offer[];
+  dealScore: DealScore | null;
+}
+
+/** One price seen for one Vendor at one check (GET /api/products/:slug/price-history). */
+export interface PricePoint {
+  vendor: string;
+  price: number;
+  currency: string;
+  availability: OfferAvailability;
+  checkedAt: string;
+}
+
+export interface PriceHistory {
+  slug: string;
+  name: string;
+  /** Oldest first */
+  points: PricePoint[];
+}
+
+// Categories (TVs, Tech)
+export interface CategoryFilterOption {
+  slug: string;
+  name: string;
+}
+
+export interface Category {
+  slug: string;
+  name: string;
+  productTypes: CategoryFilterOption[];
+  brands: CategoryFilterOption[];
+  /** Default questions that start a search */
+  starterQuestions: string[];
+}
+
+export interface CategoryProduct {
+  slug: string;
+  name: string;
+  brand: string | null;
+  productType: string | null;
+}
+
+export interface CategoryWithProducts extends Category {
+  products: CategoryProduct[];
+}
+
+// ---------------------------------------------------------------------------
+// Auth (magic-link sign-in)
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  id: string;
+  email: string;
+}
+
+export interface VerifyResponse {
+  sessionToken: string;
+  user: AuthUser;
+}
+
+// Price tracking and alerts
+export interface TrackedProduct {
+  slug: string;
+  name: string;
+  trackedSince: string;
+}
+
+/** One Vendor price change for a tracked Product (GET /api/tracked/activity). */
+export interface PriceActivityItem {
+  product: { slug: string; name: string };
+  vendor: string;
+  previousPrice: number;
+  price: number;
+  /** Negative for a drop */
+  change: number;
+  currency: string;
+  changedAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Tech Radar
+// ---------------------------------------------------------------------------
+
+export interface RadarEntry {
+  id: number;
+  category: CategoryFilterOption;
+  brand: CategoryFilterOption | null;
+  title: string;
+  summary: string;
+  /** Exact sentence from the source, or null */
+  quote: string | null;
+  sourcePortal: string;
+  sourceUrl: string;
+  /** Every source the entry cites (more than one when portals covered the same story) */
+  sources: { portal: string; url: string }[];
+  publishedAt: string;
+  status: "live" | "hidden";
+  /** Products we hold that the entry is about */
+  relatedProducts: { slug: string; name: string }[];
+  /** Research Reports on those Products */
+  relatedReports: { slug: string; title: string }[];
+}
+
+// ---------------------------------------------------------------------------
+// Saved Research
+// ---------------------------------------------------------------------------
+
+export const SAVED_ITEM_TYPES = ["report", "product"] as const;
+export type SavedItemType = (typeof SAVED_ITEM_TYPES)[number];
+
+export interface SavedItem {
+  type: SavedItemType;
+  slug: string;
+  title: string;
+  /** Research Reports only */
+  verdict: string | null;
+  confidence: "high" | "medium" | "low" | null;
+  sourceCount: number | null;
+  lastUpdated: string | null;
+  savedAt: string;
+}
+
+/** Why the search agent stopped gathering evidence (the API's STOP_REASONS). */
+export type AgentStopReason = "completed" | "step_cap" | "spend_cap" | "budget_exhausted";
+
+/**
+ * Streamed search (POST /api/search/stream): progress events, one per SSE event name.
+ * The stream ends with `report` (a QueryResult) or `error` (SearchStreamErrorBody).
+ */
+export type SearchProgressEvent =
+  | { type: "started"; query: string; queryType: string; maxSteps: number; maxSpendUSD: number }
+  | { type: "step"; step: number; maxSteps: number }
+  | { type: "tool_call"; step: number; tool: string; arguments: Record<string, unknown> }
+  | { type: "tool_result"; step: number; tool: string; ok: boolean; summary: string }
+  | { type: "evidence"; sourceCount: number; youtube: number; reddit: number }
+  | { type: "thin_evidence"; sourceCount: number; minSources: number }
+  | { type: "stopped"; reason: AgentStopReason; note?: string }
+  | { type: "verification"; status: "checked" | "skipped" | "failed"; checked: number; dropped: number }
+  | { type: "products"; count: number }
+  | { type: "completed"; steps: number; spendUSD: number; stopReason: AgentStopReason | "cached"; cached?: boolean };
+
+export interface SearchStreamErrorBody {
+  status: number;
+  error: string;
+  message: string;
+  code?: string;
+  period?: "daily" | "monthly";
 }

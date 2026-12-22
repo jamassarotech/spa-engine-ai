@@ -4,6 +4,7 @@
  */
 
 import type { APIError } from "@/types/api";
+import { getSessionToken } from "@/lib/auth/session";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 const API_TIMEOUT = parseInt(process.env.API_TIMEOUT || "10000", 10);
@@ -20,6 +21,15 @@ export class APIClientError extends Error {
     this.name = "APIClientError";
     this.statusCode = statusCode;
   }
+}
+
+/**
+ * Authorization header for a signed-in shopper (browser only), shared by every API call
+ * including the streamed search.
+ */
+export function authHeaders(): Record<string, string> {
+  const token = getSessionToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 /**
@@ -68,11 +78,12 @@ export async function apiClient<T>(
     const response = await fetchWithTimeout(
       url,
       {
+        ...options,
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
           ...options.headers,
         },
-        ...options,
       },
       timeout,
     );
@@ -93,6 +104,11 @@ export async function apiClient<T>(
       }
 
       throw new APIClientError(errorMessage, response.status);
+    }
+
+    // No Content (e.g. DELETE, sign-out): nothing to parse
+    if (response.status === 204) {
+      return undefined as T;
     }
 
     // Parse and return JSON response
@@ -151,4 +167,11 @@ export async function apiPost<T>(endpoint: string, data: unknown): Promise<T> {
     },
     API_POST_TIMEOUT, // Use longer timeout for POST requests
   );
+}
+
+/**
+ * DELETE request
+ */
+export async function apiDelete(endpoint: string): Promise<void> {
+  return apiClient<void>(endpoint, { method: "DELETE" });
 }
