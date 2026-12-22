@@ -6,7 +6,7 @@
 import { apiGet } from "./client";
 import type { Category, CategoryWithProducts } from "@/types/api";
 
-/** All Categories (TVs, Tech) */
+/** All Categories (TVs, Tech, Video Games) */
 export async function getCategories(): Promise<Category[]> {
   return apiGet<Category[]>("/api/categories");
 }

@@ -75,7 +75,7 @@ export default async function CategoryPage({
 
   return (
     <>
-      <Header minimal />
+      <Header minimal theme={theme} />
       <main
         id="main-content"
         data-category-theme={category.slug}

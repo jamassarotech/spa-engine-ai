@@ -298,7 +298,7 @@ export interface PriceHistory {
   points: PricePoint[];
 }
 
-// Categories (TVs, Tech)
+// Categories (TVs, Tech, Video Games)
 export type CategoryFilterOption = NamedRef;
 
 export interface Category {

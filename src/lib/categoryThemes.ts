@@ -64,6 +64,20 @@ export const CATEGORY_THEMES: Record<string, CategoryTheme> = {
     glow: "rgba(160, 170, 185, 0.35)",
     eyebrow: "The lab",
   },
+  // Neon-dark arcade: violet-black with a mint neon accent (all text pairs are at least 7:1;
+  // motion is covered by the global prefers-reduced-motion rule, the theme itself has none)
+  "video-games": {
+    bg: "linear-gradient(180deg, #0B0614 0%, #150A26 100%)",
+    surface: "#1A0F2E",
+    surfaceHover: "#2A1850",
+    border: "#7C58BF",
+    text: "#F6F0FF",
+    textMuted: "#B9A8D9",
+    accent: "#3DFFA0",
+    onAccent: "#07130D",
+    glow: "rgba(168, 85, 247, 0.32)",
+    eyebrow: "Press start",
+  },
 };
 
 export function getCategoryTheme(slug: string): CategoryTheme {
