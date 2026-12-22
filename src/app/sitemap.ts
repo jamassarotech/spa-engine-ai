@@ -15,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
+    ...["tvs", "tech"].map((slug) => ({
+      url: `${baseUrl}/categories/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
     // Example query pages (in production, generate from database)
     {
       url: `${baseUrl}/q/is-lg-c4-worth-it`,

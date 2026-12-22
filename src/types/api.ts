@@ -209,3 +209,27 @@ export interface Product {
   name: string;
   offers: Offer[];
 }
+
+// Categories (TVs, Tech)
+export interface CategoryFilterOption {
+  slug: string;
+  name: string;
+}
+
+export interface Category {
+  slug: string;
+  name: string;
+  productTypes: CategoryFilterOption[];
+  brands: CategoryFilterOption[];
+}
+
+export interface CategoryProduct {
+  slug: string;
+  name: string;
+  brand: string | null;
+  productType: string | null;
+}
+
+export interface CategoryWithProducts extends Category {
+  products: CategoryProduct[];
+}
