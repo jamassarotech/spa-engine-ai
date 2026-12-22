@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/lib/utils/formatDate";
 
 interface PageProps {
-  searchParams: { category?: string };
+  searchParams: { category?: string; brand?: string };
 }
 
 const baseUrl =
@@ -26,10 +26,25 @@ const first = (v: string | string[] | undefined) =>
 
 export default async function RadarPage({ searchParams }: PageProps) {
   const categorySlug = first(searchParams.category);
+  const brandSlug = first(searchParams.brand);
   const [categories, entries] = await Promise.all([
     getCategories(),
-    getRadarEntries({ category: categorySlug }),
+    getRadarEntries({ category: categorySlug, brand: brandSlug }),
   ]);
+
+  // Brand options follow the chosen Category (all Categories' Brands, once each, otherwise)
+  const brandOptions = new Map<string, string>();
+  for (const c of categories) {
+    if (categorySlug && c.slug !== categorySlug) continue;
+    for (const b of c.brands) brandOptions.set(b.slug, b.name);
+  }
+  const href = (next: { category?: string; brand?: string }) => {
+    const qs = new URLSearchParams();
+    if (next.category) qs.set("category", next.category);
+    if (next.brand) qs.set("brand", next.brand);
+    const q = qs.toString();
+    return `/radar${q ? `?${q}` : ""}`;
+  };
 
   return (
     <>
@@ -44,15 +59,25 @@ export default async function RadarPage({ searchParams }: PageProps) {
             source.
           </p>
 
-          <div className="mb-8">
+          <div className="mb-8 space-y-4">
             <FilterPills
               label="Category"
-              allHref="/radar"
+              allHref={href({ brand: brandSlug })}
               active={categorySlug}
               options={categories.map((c) => ({
                 name: c.name,
                 slug: c.slug,
-                href: `/radar?category=${encodeURIComponent(c.slug)}`,
+                href: href({ category: c.slug, brand: brandSlug }),
+              }))}
+            />
+            <FilterPills
+              label="Brand"
+              allHref={href({ category: categorySlug })}
+              active={brandSlug}
+              options={Array.from(brandOptions, ([slug, name]) => ({
+                name,
+                slug,
+                href: href({ category: categorySlug, brand: slug }),
               }))}
             />
           </div>
@@ -60,7 +85,7 @@ export default async function RadarPage({ searchParams }: PageProps) {
           {entries.length === 0 ? (
             <EmptyState
               title="Nothing on the radar yet"
-              message="No entries match this Category right now. Check back soon."
+              message="No entries match these filters right now. Check back soon."
             />
           ) : (
             <ul className="space-y-4">
@@ -86,6 +111,22 @@ export default async function RadarPage({ searchParams }: PageProps) {
                     <blockquote className="mt-3 border-l-4 border-accent pl-4 text-secondary italic">
                       &ldquo;{entry.quote}&rdquo;
                     </blockquote>
+                  )}
+                  {entry.relatedProducts.length > 0 && (
+                    <p className="mt-4 text-sm text-secondary">
+                      Related Products:{" "}
+                      {entry.relatedProducts.map((p, i) => (
+                        <span key={p.slug}>
+                          {i > 0 && ", "}
+                          <Link
+                            href={`/products/${p.slug}`}
+                            className="font-medium text-accent hover:underline"
+                          >
+                            {p.name}
+                          </Link>
+                        </span>
+                      ))}
+                    </p>
                   )}
                   <p className="mt-4 text-sm text-secondary">
                     Source:{" "}
