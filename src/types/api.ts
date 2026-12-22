@@ -237,6 +237,22 @@ export interface Product {
   dealScore: DealScore | null;
 }
 
+/** One price seen for one Vendor at one check (GET /api/products/:slug/price-history). */
+export interface PricePoint {
+  vendor: string;
+  price: number;
+  currency: string;
+  availability: OfferAvailability;
+  checkedAt: string;
+}
+
+export interface PriceHistory {
+  slug: string;
+  name: string;
+  /** Oldest first */
+  points: PricePoint[];
+}
+
 // Categories (TVs, Tech)
 export interface CategoryFilterOption {
   slug: string;
@@ -324,7 +340,8 @@ export interface RadarEntry {
 // Saved Research
 // ---------------------------------------------------------------------------
 
-export type SavedItemType = "report" | "product";
+export const SAVED_ITEM_TYPES = ["report", "product"] as const;
+export type SavedItemType = (typeof SAVED_ITEM_TYPES)[number];
 
 export interface SavedItem {
   type: SavedItemType;
@@ -338,6 +355,9 @@ export interface SavedItem {
   savedAt: string;
 }
 
+/** Why the search agent stopped gathering evidence (the API's STOP_REASONS). */
+export type AgentStopReason = "completed" | "step_cap" | "spend_cap" | "budget_exhausted";
+
 /**
  * Streamed search (POST /api/search/stream): progress events, one per SSE event name.
  * The stream ends with `report` (a QueryResult) or `error` (SearchStreamErrorBody).
@@ -349,10 +369,10 @@ export type SearchProgressEvent =
   | { type: "tool_result"; step: number; tool: string; ok: boolean; summary: string }
   | { type: "evidence"; sourceCount: number; youtube: number; reddit: number }
   | { type: "thin_evidence"; sourceCount: number; minSources: number }
-  | { type: "stopped"; reason: "step_cap" | "spend_cap" | "budget_exhausted"; note?: string }
+  | { type: "stopped"; reason: AgentStopReason; note?: string }
   | { type: "verification"; status: "checked" | "skipped" | "failed"; checked: number; dropped: number }
   | { type: "products"; count: number }
-  | { type: "completed"; steps: number; spendUSD: number; stopReason: string; cached?: boolean };
+  | { type: "completed"; steps: number; spendUSD: number; stopReason: AgentStopReason | "cached"; cached?: boolean };
 
 export interface SearchStreamErrorBody {
   status: number;

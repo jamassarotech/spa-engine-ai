@@ -17,7 +17,7 @@ import { WarningsList } from "./WarningsList";
 import { QuotesSection } from "./QuotesSection";
 import { SourcesSection } from "./SourcesSection";
 import type { QueryResult } from "@/types/api";
-import { RecommendationToBuy } from "./RecomendationToBuy";
+import { ProductPicks } from "./ProductPicks";
 
 interface QueryPageClientProps {
   slug: string;
@@ -152,7 +152,7 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
       <QuotesSection quotes={quotes} />
 
       {/* Recommendation */}
-      <RecommendationToBuy products={products} />
+      <ProductPicks products={products} />
 
       {/* Sources */}
       <SourcesSection

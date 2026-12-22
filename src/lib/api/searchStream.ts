@@ -5,7 +5,7 @@
  */
 
 import { API_BASE_URL } from "@/lib/constants/api";
-import { getSessionToken } from "@/lib/auth/session";
+import { authHeaders } from "@/lib/api/client";
 import type {
   QueryResult,
   SearchProgressEvent,
@@ -59,7 +59,6 @@ export async function streamSearch(
   onProgress: (event: SearchProgressEvent) => void,
   signal?: AbortSignal,
 ): Promise<QueryResult> {
-  const token = getSessionToken();
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}/api/search/stream`, {
@@ -67,7 +66,7 @@ export async function streamSearch(
       headers: {
         "Content-Type": "application/json",
         Accept: "text/event-stream",
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...authHeaders(),
       },
       body: JSON.stringify(userId ? { query, userId } : { query }),
       signal,

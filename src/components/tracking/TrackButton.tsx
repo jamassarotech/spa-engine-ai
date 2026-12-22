@@ -1,40 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useAuthGatedToggle } from "@/components/shared/useAuthGatedToggle";
 import {
   getTrackedProducts,
   trackProduct,
   untrackProduct,
 } from "@/lib/api/tracking";
 
-type Status = "loading" | "tracking" | "not-tracking";
-
 /** "Track this price" for a Product. Anonymous shoppers are asked to sign in first. */
 export function TrackButton({ slug }: { slug: string }) {
-  const { user, isLoading } = useAuth();
-  const [status, setStatus] = useState<Status>("loading");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    getTrackedProducts()
-      .then((products) => {
-        if (!cancelled)
-          setStatus(
-            products.some((p) => p.slug === slug) ? "tracking" : "not-tracking",
-          );
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("not-tracking");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user, slug]);
+  const { user, isLoading, active, pending, error, toggle } = useAuthGatedToggle({
+    resource: slug,
+    load: async () => (await getTrackedProducts()).some((p) => p.slug === slug),
+    set: (next) => (next ? trackProduct(slug) : untrackProduct(slug)),
+    errorMessage: "Something went wrong. Please try again.",
+  });
 
   if (isLoading) return <span className="h-10 inline-block" aria-hidden="true" />;
 
@@ -52,31 +33,13 @@ export function TrackButton({ slug }: { slug: string }) {
     );
   }
 
-  async function toggle() {
-    setBusy(true);
-    setError(null);
-    try {
-      if (status === "tracking") {
-        await untrackProduct(slug);
-        setStatus("not-tracking");
-      } else {
-        await trackProduct(slug);
-        setStatus("tracking");
-      }
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const tracking = status === "tracking";
+  const tracking = active === true;
   return (
     <div>
       <button
         type="button"
         onClick={toggle}
-        disabled={busy || status === "loading"}
+        disabled={pending || active === null}
         aria-pressed={tracking}
         className={
           tracking
