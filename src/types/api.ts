@@ -223,3 +223,21 @@ export interface VerifyResponse {
   sessionToken: string;
   user: AuthUser;
 }
+
+// ---------------------------------------------------------------------------
+// Saved Research
+// ---------------------------------------------------------------------------
+
+export type SavedItemType = "report" | "product";
+
+export interface SavedItem {
+  type: SavedItemType;
+  slug: string;
+  title: string;
+  /** Research Reports only */
+  verdict: string | null;
+  confidence: "high" | "medium" | "low" | null;
+  sourceCount: number | null;
+  lastUpdated: string | null;
+  savedAt: string;
+}
