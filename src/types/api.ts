@@ -381,3 +381,45 @@ export interface SearchStreamErrorBody {
   code?: string;
   period?: "daily" | "monthly";
 }
+
+// Product page evidence (from the Research Reports that cover the Product)
+export interface ProductEvidenceVideo {
+  title: string;
+  channel: string | null;
+  url: string;
+  views: number | null;
+  publishedAt: string | null;
+}
+
+export interface ProductEvidenceQuote {
+  text: string;
+  author: string;
+  source: string;
+  url: string;
+}
+
+export interface ProductEvidenceClaim {
+  point: string;
+  sources: string[];
+}
+
+export interface ProductEvidence {
+  slug: string;
+  name: string;
+  researched: boolean;
+  /** False when the report's claims could not be checked by the Agent */
+  verified: boolean;
+  /** What to search to research a Product that has no report yet */
+  researchQuery: string;
+  report: {
+    slug: string;
+    query: string;
+    confidence: "high" | "medium" | "low";
+    generatedAt: string;
+  } | null;
+  videos: ProductEvidenceVideo[];
+  quotes: ProductEvidenceQuote[];
+  pros: ProductEvidenceClaim[];
+  cons: ProductEvidenceClaim[];
+  warnings: { warning: string; severity: "high" | "medium" | "low" }[];
+}
