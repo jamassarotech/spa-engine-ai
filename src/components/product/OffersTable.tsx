@@ -45,13 +45,22 @@ export function OffersTable({ offers }: { offers: Offer[] }) {
             return (
               <tr
                 key={`${offer.vendor}-${index}`}
-                className="border-t border-border"
+                className={
+                  offer.isStale
+                    ? "border-t border-border opacity-60"
+                    : "border-t border-border"
+                }
               >
                 <td className="px-4 py-4 font-medium text-primary">
                   {offer.vendor}
                 </td>
                 <td className="px-4 py-4 font-bold text-primary">
                   {formatPrice(offer.price, offer.currency)}
+                  {offer.isStale && (
+                    <span className="block text-xs font-normal text-secondary">
+                      Last known price, may have changed
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-4">
                   <Badge variant={availability.variant}>
@@ -62,6 +71,11 @@ export function OffersTable({ offers }: { offers: Offer[] }) {
                   <time dateTime={offer.lastCheckedAt}>
                     {formatRelativeTime(offer.lastCheckedAt)}
                   </time>
+                  {offer.isStale && (
+                    <div className="mt-1">
+                      <Badge variant="warning">Stale price</Badge>
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-4 text-right">
                   <a
