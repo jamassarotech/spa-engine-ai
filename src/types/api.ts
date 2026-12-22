@@ -337,3 +337,27 @@ export interface SavedItem {
   lastUpdated: string | null;
   savedAt: string;
 }
+
+/**
+ * Streamed search (POST /api/search/stream): progress events, one per SSE event name.
+ * The stream ends with `report` (a QueryResult) or `error` (SearchStreamErrorBody).
+ */
+export type SearchProgressEvent =
+  | { type: "started"; query: string; queryType: string; maxSteps: number; maxSpendUSD: number }
+  | { type: "step"; step: number; maxSteps: number }
+  | { type: "tool_call"; step: number; tool: string; arguments: Record<string, unknown> }
+  | { type: "tool_result"; step: number; tool: string; ok: boolean; summary: string }
+  | { type: "evidence"; sourceCount: number; youtube: number; reddit: number }
+  | { type: "thin_evidence"; sourceCount: number; minSources: number }
+  | { type: "stopped"; reason: "step_cap" | "spend_cap" | "budget_exhausted"; note?: string }
+  | { type: "verification"; status: "checked" | "skipped" | "failed"; checked: number; dropped: number }
+  | { type: "products"; count: number }
+  | { type: "completed"; steps: number; spendUSD: number; stopReason: string; cached?: boolean };
+
+export interface SearchStreamErrorBody {
+  status: number;
+  error: string;
+  message: string;
+  code?: string;
+  period?: "daily" | "monthly";
+}
