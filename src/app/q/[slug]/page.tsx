@@ -146,35 +146,29 @@ export default async function QueryPage({ params, searchParams }: PageProps) {
     );
   }
 
-  // For cached/existing queries, pre-fetch on server for SEO and performance
-  try {
-    const data = await getQueryBySlug(slug);
+  // For cached/existing queries, pre-fetch on server for SEO and performance.
+  // Only a real 404 starts a (paid) fresh search; any other failure goes to the error boundary.
+  const data = await getQueryBySlug(slug);
 
-    // Handle 404
-    if (!data) {
-      // Redirect to fresh search if query doesn't exist
-      redirect(`/q/${slug}?fresh=true`);
-    }
-
-    return (
-      <>
-        {/* Structured Data for SEO */}
-        <JsonLd data={generateArticleSchema(data, slug)} />
-        <JsonLd data={generateReviewSchema(data)} />
-        <JsonLd data={generateBreadcrumbSchema(data.summary.title, slug)} />
-
-        {/* Log data to browser console */}
-        <DataLogger data={data} label="Query result data" />
-
-        <Header minimal />
-        <main id="main-content" className="min-h-screen bg-background py-8">
-          {/* Use QueryPageClient for all rendering - single source of truth */}
-          <QueryPageClient slug={slug} initialData={data} />
-        </main>
-      </>
-    );
-  } catch (error) {
-    // If query doesn't exist, redirect to create it as a fresh search
+  if (!data) {
     redirect(`/q/${slug}?fresh=true`);
   }
+
+  return (
+    <>
+      {/* Structured Data for SEO */}
+      <JsonLd data={generateArticleSchema(data, slug)} />
+      <JsonLd data={generateReviewSchema(data)} />
+      <JsonLd data={generateBreadcrumbSchema(data.summary.title, slug)} />
+
+      {/* Log data to browser console */}
+      <DataLogger data={data} label="Query result data" />
+
+      <Header minimal />
+      <main id="main-content" className="min-h-screen bg-background py-8">
+        {/* Use QueryPageClient for all rendering - single source of truth */}
+        <QueryPageClient slug={slug} initialData={data} />
+      </main>
+    </>
+  );
 }
