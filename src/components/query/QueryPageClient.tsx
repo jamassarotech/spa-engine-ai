@@ -8,6 +8,7 @@ import { getUserId } from "@/lib/utils/userId";
 import { trackSearchComplete, trackError } from "@/lib/utils/analytics";
 import { SearchProgressAnimation } from "./SearchProgressAnimation";
 import { QueryHeader } from "./QueryHeader";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { QuickVerdict } from "./QuickVerdict";
 import { ProsList } from "./ProsList";
 import { ConsList } from "./ConsList";
@@ -119,6 +120,11 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
   console.log("Query result data:", data);
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Save / unsave */}
+      <div className="flex justify-end mb-4">
+        <SaveButton type="report" slug={slug} />
+      </div>
+
       {/* Query Header */}
       <QueryHeader
         title={summary.title}

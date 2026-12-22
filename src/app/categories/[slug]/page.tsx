@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/lib/api/categories";
 import { Header } from "@/components/layout/Header";
 import { FilterPills } from "@/components/category/FilterPills";
+import { StarterQuestions } from "@/components/category/StarterQuestions";
+import { getCategoryTheme, themeStyle } from "@/lib/categoryThemes";
 import { JsonLd } from "@/lib/utils/jsonLd";
 
 interface PageProps {
@@ -37,7 +39,10 @@ export async function generateMetadata({
 const first = (v: string | string[] | undefined) =>
   typeof v === "string" && v ? v : undefined;
 
-export default async function CategoryPage({ params, searchParams }: PageProps) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: PageProps) {
   const brand = first(searchParams.brand);
   const type = first(searchParams.type);
   const category = await getCategoryBySlug(params.slug, { brand, type });
@@ -58,91 +63,115 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     url: `${baseUrl}/categories/${category.slug}`,
   };
   const filtered = Boolean(brand || type);
+  const theme = getCategoryTheme(category.slug);
 
   return (
     <>
       <Header minimal />
-      <main id="main-content" className="min-h-screen bg-background py-8">
+      <main
+        id="main-content"
+        data-category-theme={category.slug}
+        style={{ ...themeStyle(theme), background: "var(--cat-bg)" }}
+        className="min-h-screen py-8 text-[color:var(--cat-text)]"
+      >
         <JsonLd data={schema} />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="text-sm text-secondary hover:text-primary">
-            &larr; Back to search
-          </Link>
-          <h1 className="text-page-title font-bold text-primary mt-4 mb-2">
-            {category.name}
-          </h1>
-          <p className="text-secondary mb-8">
-            Products in {category.name}, filtered by Brand
-            {category.productTypes.length > 1 ? " and product type" : ""}.
-          </p>
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-8 h-72 -z-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at 50% 0%, var(--cat-glow), transparent 70%)",
+            }}
+          />
+          <div className="relative">
+            <Link
+              href="/"
+              className="text-sm text-[color:var(--cat-muted)] hover:text-[color:var(--cat-text)]"
+            >
+              &larr; Back to search
+            </Link>
+            <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[color:var(--cat-accent)]">
+              {theme.eyebrow}
+            </p>
+            <h1 className="text-page-title font-bold mt-2 mb-2">
+              {category.name}
+            </h1>
+            <p className="text-[color:var(--cat-muted)] mb-8">
+              Products in {category.name}, filtered by Brand
+              {category.productTypes.length > 1 ? " and product type" : ""}.
+            </p>
 
-          <div className="space-y-4 mb-8">
-            <FilterPills
-              label="Brand"
-              allHref={href({ type })}
-              active={brand}
-              options={category.brands.map((b) => ({
-                name: b.name,
-                slug: b.slug,
-                href: href({ brand: b.slug, type }),
-              }))}
-            />
-            {category.productTypes.length > 1 && (
+            <StarterQuestions questions={category.starterQuestions ?? []} />
+
+            <div className="space-y-4 mb-8">
               <FilterPills
-                label="Type"
-                allHref={href({ brand })}
-                active={type}
-                options={category.productTypes.map((t) => ({
-                  name: t.name,
-                  slug: t.slug,
-                  href: href({ brand, type: t.slug }),
+                label="Brand"
+                allHref={href({ type })}
+                active={brand}
+                options={category.brands.map((b) => ({
+                  name: b.name,
+                  slug: b.slug,
+                  href: href({ brand: b.slug, type }),
                 }))}
               />
-            )}
-          </div>
-
-          {category.products.length === 0 ? (
-            <div className="border border-border rounded-xl p-8 text-center text-secondary bg-subtle">
-              {filtered
-                ? "No Products match these filters yet."
-                : `No ${category.name} Products yet. Search for one and it will appear here.`}
-              {filtered && (
-                <div className="mt-3">
-                  <Link
-                    href={href({})}
-                    className="text-accent hover:text-accent-hover font-medium"
-                  >
-                    Clear filters
-                  </Link>
-                </div>
+              {category.productTypes.length > 1 && (
+                <FilterPills
+                  label="Type"
+                  allHref={href({ brand })}
+                  active={type}
+                  options={category.productTypes.map((t) => ({
+                    name: t.name,
+                    slug: t.slug,
+                    href: href({ brand, type: t.slug }),
+                  }))}
+                />
               )}
             </div>
-          ) : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {category.products.map((product) => (
-                <li key={product.slug}>
-                  <Link
-                    href={`/products/${product.slug}`}
-                    className="block h-full bg-background border border-border rounded-xl p-5 shadow-card hover:shadow-card-hover transition-smooth"
-                  >
-                    {product.brand && (
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-accent">
-                        {product.brand}
+
+            {category.products.length === 0 ? (
+              <div className="border border-[color:var(--cat-border)] rounded-xl p-8 text-center text-[color:var(--cat-muted)] bg-[color:var(--cat-surface)]">
+                {filtered
+                  ? "No Products match these filters yet."
+                  : `No ${category.name} Products yet. Search for one and it will appear here.`}
+                {filtered && (
+                  <div className="mt-3">
+                    <Link
+                      href={href({})}
+                      className="text-[color:var(--cat-accent)] hover:underline font-medium"
+                    >
+                      Clear filters
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {category.products.map((product) => (
+                  <li key={product.slug}>
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="block h-full bg-[color:var(--cat-surface)] border border-[color:var(--cat-border)] rounded-xl p-5 shadow-card hover:bg-[color:var(--cat-surface-hover)] hover:border-[color:var(--cat-accent)] transition-smooth"
+                    >
+                      {product.brand && (
+                        <span className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--cat-accent)]">
+                          {product.brand}
+                        </span>
+                      )}
+                      <span className="block mt-1 text-lg font-bold text-[color:var(--cat-text)]">
+                        {product.name}
                       </span>
-                    )}
-                    <span className="block mt-1 text-lg font-bold text-primary">
-                      {product.name}
-                    </span>
-                    {product.productType && (
-                      <span className="block mt-2 text-sm text-secondary">
-                        {product.productType}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+                      {product.productType && (
+                        <span className="block mt-2 text-sm text-[color:var(--cat-muted)]">
+                          {product.productType}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </main>
     </>

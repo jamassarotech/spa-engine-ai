@@ -31,6 +31,12 @@ export function HeaderAuth() {
       >
         Tracked prices
       </Link>
+      <Link
+        href="/saved"
+        className="font-medium text-primary hover:text-accent transition-colors"
+      >
+        Saved
+      </Link>
       <button
         type="button"
         onClick={signOut}

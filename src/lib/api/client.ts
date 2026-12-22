@@ -100,8 +100,10 @@ export async function apiClient<T>(
       throw new APIClientError(errorMessage, response.status);
     }
 
-    // No Content (e.g. sign-out, stop tracking)
-    if (response.status === 204) return undefined as T;
+    // No Content (e.g. DELETE, sign-out): nothing to parse
+    if (response.status === 204) {
+      return undefined as T;
+    }
 
     // Parse and return JSON response
     const data = await response.json();
@@ -159,4 +161,11 @@ export async function apiPost<T>(endpoint: string, data: unknown): Promise<T> {
     },
     API_POST_TIMEOUT, // Use longer timeout for POST requests
   );
+}
+
+/**
+ * DELETE request
+ */
+export async function apiDelete(endpoint: string): Promise<void> {
+  return apiClient<void>(endpoint, { method: "DELETE" });
 }

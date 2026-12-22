@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/lib/api/products";
 import { Header } from "@/components/layout/Header";
 import { TrackButton } from "@/components/tracking/TrackButton";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { OffersTable } from "@/components/product/OffersTable";
 import { JsonLd } from "@/lib/utils/jsonLd";
 import { formatPrice } from "@/lib/utils/formatPrice";
@@ -75,9 +76,12 @@ export default async function ProductPage({ params }: PageProps) {
           <Link href="/" className="text-sm text-secondary hover:text-primary">
             &larr; Back to search
           </Link>
-          <h1 className="text-page-title font-bold text-primary mt-4 mb-2">
-            {product.name}
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-4 mt-4 mb-2">
+            <h1 className="text-page-title font-bold text-primary">
+              {product.name}
+            </h1>
+            <SaveButton type="product" slug={product.slug} />
+          </div>
           <p className="text-secondary mb-8">
             Offers from {product.offers.length === 1 ? "1 Vendor" : `${product.offers.length} Vendors`}
             , ordered by price and availability.
