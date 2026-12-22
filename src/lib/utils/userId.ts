@@ -5,6 +5,10 @@
 
 const USER_ID_KEY = "spa_user_id";
 
+// Used when localStorage is unavailable: still a valid UUID v4 (the API rejects anything else),
+// kept for the life of the page.
+let inMemoryUserId: string | null = null;
+
 /**
  * Check if we're running in a browser environment
  */
@@ -55,8 +59,9 @@ export function getUserId(): string {
     return newId;
   } catch (error) {
     console.error("Failed to access localStorage:", error);
-    // Return a session-based ID if localStorage fails
-    return `session-${generateUUID()}`;
+    // Fall back to an in-memory ID if localStorage fails
+    if (!inMemoryUserId) inMemoryUserId = generateUUID();
+    return inMemoryUserId;
   }
 }
 
@@ -64,6 +69,7 @@ export function getUserId(): string {
  * Clear the stored user ID (for testing or logout scenarios)
  */
 export function clearUserId(): void {
+  inMemoryUserId = null;
   if (!isBrowser()) {
     return;
   }

@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Suspense } from "react";
 import { inter } from "@/styles/fonts";
 import { AnalyticsTracker } from "@/components/shared/AnalyticsTracker";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
@@ -93,7 +94,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className={inter.className}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
 
         {/* Analytics Tracker - tracks client-side navigation */}
         {GA_ID && (
