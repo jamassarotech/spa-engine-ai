@@ -1,23 +1,25 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
+import { formatPrice } from "@/lib/utils/formatPrice";
 import { Card } from "@/components/ui/Card";
 import { RecommendationToBuyProps } from "@/types/components";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils/cn";
 
 export function RecommendationToBuy({
-  recommendations,
+  products,
 }: RecommendationToBuyProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   // Don't render if no recommendations
-  if (!recommendations || recommendations.length === 0) {
+  if (!products || products.length === 0) {
     return null;
   }
 
-  const sortedRecommendations = [...recommendations].sort(
+  const sortedRecommendations = [...products].sort(
     (a, b) => b.score - a.score,
   );
 
@@ -36,11 +38,10 @@ export function RecommendationToBuy({
   return (
     <Card className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 mb-12">
       <h2 className="text-2xl font-bold text-green-900 mb-4">
-        🔎 Find These Products on Amazon
+        Products in this research
       </h2>
       <p className="text-green-800 mb-4">
-        We identified products that match your search. Use the links below to
-        view available listings and customer reviews on Amazon.
+        Open a Product to compare its Offers across Vendors.
       </p>
       <div className="relative group/carousel">
         <div
@@ -50,7 +51,7 @@ export function RecommendationToBuy({
         >
           {sortedRecommendations.map((rec, index) => (
             <div
-              key={index}
+              key={rec.slug}
               className="flex-shrink-0 w-[85vw] sm:w-[350px] md:w-full snap-start bg-white rounded-lg p-5 border border-green-200 hover:border-green-300 transition-colors shadow-sm"
             >
               <div className="flex items-start justify-between mb-2">
@@ -64,16 +65,18 @@ export function RecommendationToBuy({
 
               <p className="text-green-800 mb-4">{rec.summary}</p>
 
-              {rec.amazonUrl && (
-                <a
-                  href={rec.amazonUrl}
-                  className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View on Amazon
-                </a>
-              )}
+              <p className="text-sm text-green-900 mb-4">
+                {rec.offers.length === 0
+                  ? "No Offers yet"
+                  : `${rec.offers.length} ${rec.offers.length === 1 ? "Offer" : "Offers"} from ${formatPrice(rec.offers[0].price, rec.offers[0].currency)}`}
+              </p>
+
+              <Link
+                href={`/products/${rec.slug}`}
+                className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+              >
+                View Offers
+              </Link>
             </div>
           ))}
         </div>
@@ -95,8 +98,8 @@ export function RecommendationToBuy({
         </div>
       </div>
       <p className="text-green-900 text-xs mt-4">
-        Engagement score from the source platform (Reddit upvotes or YouTube
-        views/likes) - this is not an Amazon product rating.
+        The score reflects how well the research sources rate the Product. Offer
+        prices are checked automatically and may have changed.
       </p>
     </Card>
   );

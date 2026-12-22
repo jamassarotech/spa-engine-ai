@@ -114,7 +114,7 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
     warnings,
     quotes,
     sources,
-    recommendations,
+    products,
   } = data;
   console.log("Query result data:", data);
   return (
@@ -143,7 +143,7 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
       <QuotesSection quotes={quotes} />
 
       {/* Recommendation */}
-      <RecommendationToBuy recommendations={recommendations} />
+      <RecommendationToBuy products={products} />
 
       {/* Sources */}
       <SourcesSection
