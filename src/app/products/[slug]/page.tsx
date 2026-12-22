@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { TrackButton } from "@/components/tracking/TrackButton";
 import { SaveButton } from "@/components/saved/SaveButton";
 import { DealScorePanel } from "@/components/product/DealScore";
+import { ProductMedia } from "@/components/product/ProductMedia";
 import { OffersTable } from "@/components/product/OffersTable";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
 import { RelatedContent } from "@/components/product/RelatedContent";
@@ -52,11 +53,14 @@ export default async function ProductPage({ params }: PageProps) {
 
   // Offers with a link that is not plain http(s) never reach structured data
   const schemaOffers = product.offers.filter((offer) => safeHttpUrl(offer.url));
+  const shownImages = (product.images ?? []).filter((i) => safeHttpUrl(i.url));
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     url: `${baseUrl}/products/${product.slug}`,
+    ...(product.brand && { brand: { "@type": "Brand", name: product.brand.name } }),
+    ...(shownImages.length > 0 && { image: shownImages.map((i) => i.url) }),
     // Only real Offers; no offers block when there are none.
     ...(schemaOffers.length > 0 && {
       offers: schemaOffers.map((offer) => ({
@@ -90,6 +94,9 @@ export default async function ProductPage({ params }: PageProps) {
             </h1>
             <SaveButton type="product" slug={product.slug} />
           </div>
+          {product.brand && (
+            <p className="text-sm text-secondary mb-2">Brand: {product.brand.name}</p>
+          )}
           <p className="text-secondary mb-8">
             Offers from {product.offers.length === 1 ? "1 Vendor" : `${product.offers.length} Vendors`}
             , ordered by price and availability.
@@ -97,6 +104,7 @@ export default async function ProductPage({ params }: PageProps) {
           <div className="mb-6">
             <TrackButton slug={product.slug} />
           </div>
+          <ProductMedia images={product.images ?? []} specs={product.specs ?? []} />
           <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
           {history && <PriceHistoryChart points={history.points} />}

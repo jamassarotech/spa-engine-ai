@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug } from "@/lib/api/categories";
 import { getRadarEntries } from "@/lib/api/radar";
+import { MostViewed } from "@/components/category/MostViewed";
 import { LatestRadar } from "@/components/category/LatestRadar";
 import { Header } from "@/components/layout/Header";
 import { FilterPills } from "@/components/category/FilterPills";
@@ -178,6 +179,11 @@ export default async function CategoryPage({
                 ))}
               </ul>
             )}
+
+            <MostViewed
+              categoryName={category.name}
+              products={category.mostViewed ?? []}
+            />
 
             <LatestRadar
               categoryName={category.name}

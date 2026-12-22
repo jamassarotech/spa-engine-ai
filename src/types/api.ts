@@ -249,11 +249,27 @@ export interface RelatedContent {
 }
 
 /** A Product page (GET /api/products/:slug). */
+/** An image of a Product from the shopping aggregator, with descriptive alt text. */
+export interface ProductImage {
+  url: string;
+  alt: string;
+}
+
+/** One key specification of a Product. */
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
 export interface Product {
   /** Absent when the API predates related content */
   related?: RelatedContent;
   slug: string;
   name: string;
+  brand?: { slug: string; name: string } | null;
+  /** Empty (or absent) when the Product has none: the page shows no image area. */
+  images?: ProductImage[];
+  specs?: ProductSpec[];
   offers: Offer[];
   dealScore: DealScore | null;
 }
@@ -296,8 +312,15 @@ export interface CategoryProduct {
   productType: string | null;
 }
 
+export interface MostViewedProduct extends CategoryProduct {
+  /** Views over the recent window (a count, nothing about who viewed) */
+  views: number;
+}
+
 export interface CategoryWithProducts extends Category {
   products: CategoryProduct[];
+  /** Most-viewed Products of the Category; empty when none were viewed recently */
+  mostViewed?: MostViewedProduct[];
 }
 
 // ---------------------------------------------------------------------------
