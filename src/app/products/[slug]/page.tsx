@@ -8,6 +8,7 @@ import { SaveButton } from "@/components/saved/SaveButton";
 import { DealScorePanel } from "@/components/product/DealScore";
 import { OffersTable } from "@/components/product/OffersTable";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
+import { RelatedContent } from "@/components/product/RelatedContent";
 import { safeHttpUrl } from "@/lib/utils/safeUrl";
 import { JsonLd } from "@/lib/utils/jsonLd";
 import { formatPrice } from "@/lib/utils/formatPrice";
@@ -103,6 +104,7 @@ export default async function ProductPage({ params }: PageProps) {
             Prices are checked automatically and may have changed since. Always
             confirm the price at the Vendor.
           </p>
+          <RelatedContent related={product.related} />
         </div>
       </main>
     </>

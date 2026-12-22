@@ -229,8 +229,29 @@ export interface ReportProduct {
   dealScore: DealScore | null;
 }
 
+/** What a Product page links to (all lists empty when nothing is related). */
+export interface RelatedContent {
+  products: {
+    slug: string;
+    name: string;
+    brand: { slug: string; name: string } | null;
+    category: { slug: string; name: string } | null;
+  }[];
+  reports: { slug: string; title: string }[];
+  radarEntries: {
+    id: number;
+    title: string;
+    summary: string;
+    sourcePortal: string;
+    sourceUrl: string;
+    publishedAt: string;
+  }[];
+}
+
 /** A Product page (GET /api/products/:slug). */
 export interface Product {
+  /** Absent when the API predates related content */
+  related?: RelatedContent;
   slug: string;
   name: string;
   offers: Offer[];
