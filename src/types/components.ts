@@ -9,7 +9,7 @@ import type {
   Quote,
   YouTubeSource,
   RedditSource,
-  RecommendationProps,
+  ReportProduct,
 } from "./api";
 
 /**
@@ -44,7 +44,7 @@ export interface ConsListProps {
 }
 
 export interface RecommendationToBuyProps {
-  recommendations?: RecommendationProps[];
+  products?: ReportProduct[];
 }
 
 /**
