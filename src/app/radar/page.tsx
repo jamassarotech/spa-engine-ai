@@ -5,6 +5,7 @@ import { getCategories } from "@/lib/api/categories";
 import { Header } from "@/components/layout/Header";
 import { FilterPills } from "@/components/category/FilterPills";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ReportProblem } from "@/components/shared/ReportProblem";
 import { formatDate } from "@/lib/utils/formatDate";
 
 interface PageProps {
@@ -87,17 +88,25 @@ export default async function RadarPage({ searchParams }: PageProps) {
                       &ldquo;{entry.quote}&rdquo;
                     </blockquote>
                   )}
-                  <p className="mt-4 text-sm text-secondary">
-                    Source:{" "}
-                    <a
-                      href={entry.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-accent hover:underline"
-                    >
-                      {entry.sourcePortal}
-                    </a>
-                  </p>
+                  <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+                    <p className="text-sm text-secondary">
+                      {entry.sources.length > 1 ? "Sources:" : "Source:"}{" "}
+                      {entry.sources.map((source, i) => (
+                        <span key={source.url}>
+                          {i > 0 && ", "}
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-accent hover:underline"
+                          >
+                            {source.portal}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                    <ReportProblem entryId={entry.id} />
+                  </div>
                 </li>
               ))}
             </ul>

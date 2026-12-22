@@ -310,6 +310,8 @@ export interface RadarEntry {
   quote: string | null;
   sourcePortal: string;
   sourceUrl: string;
+  /** Every source the entry cites (more than one when portals covered the same story) */
+  sources: { portal: string; url: string }[];
   publishedAt: string;
   status: "live" | "hidden";
 }

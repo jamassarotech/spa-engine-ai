@@ -3,7 +3,7 @@
  * Server-side data fetching for the Tech Radar page
  */
 
-import { apiGet } from "./client";
+import { apiGet, apiPost } from "./client";
 import type { RadarEntry } from "@/types/api";
 
 /** Live Radar Entries, newest first, optionally limited to a Category slug */
@@ -18,4 +18,12 @@ export async function getRadarEntries(
     `/api/radar${qs ? `?${qs}` : ""}`,
   );
   return res.entries;
+}
+
+/** Report a problem with an entry (no sign-in). The entry is hidden until someone checks it. */
+export async function reportRadarEntry(
+  id: number,
+  reason: string,
+): Promise<void> {
+  await apiPost<{ reported: boolean }>(`/api/radar/${id}/report`, { reason });
 }
