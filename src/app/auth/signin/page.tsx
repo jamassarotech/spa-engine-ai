@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { SignInForm } from "@/components/auth/SignInForm";
 
@@ -15,7 +16,9 @@ export default function SignInPage() {
         id="main-content"
         className="min-h-[70vh] flex items-center justify-center px-4"
       >
-        <SignInForm />
+        <Suspense fallback={null}>
+          <SignInForm />
+        </Suspense>
       </main>
     </>
   );

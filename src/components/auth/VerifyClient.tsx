@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { verifyMagicLink } from "@/lib/api/auth";
+import { DEFAULT_RETURN_PATH, safeReturnPath } from "@/lib/auth/returnPath";
 import { setSessionToken } from "@/lib/auth/session";
 import { clearUserId, hasUserId, getUserId } from "@/lib/utils/userId";
 import { Card } from "@/components/ui/Card";
 
 /** Completes sign-in: exchanges the emailed token for a session and hands over the anonymous history. */
 export function VerifyClient() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  const returnTo = safeReturnPath(params.get("next")) ?? DEFAULT_RETURN_PATH;
   const router = useRouter();
   const [error, setError] = useState<string | null>(
     token ? null : "This sign-in link is missing its token.",
@@ -32,7 +35,7 @@ export function VerifyClient() {
         setSessionToken(sessionToken);
         // The history now belongs to the account; a new anonymous id starts after sign-out
         clearUserId();
-        router.replace("/");
+        router.replace(returnTo);
       } catch (err) {
         setError(
           err instanceof Error
@@ -42,7 +45,7 @@ export function VerifyClient() {
       }
     }
     complete(token);
-  }, [token, router]);
+  }, [token, returnTo, router]);
 
   if (error) {
     return (

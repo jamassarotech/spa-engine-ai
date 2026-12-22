@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSignInHref } from "@/components/auth/useSignInHref";
 import { useAuthGatedToggle } from "@/components/shared/useAuthGatedToggle";
 import {
   getTrackedProducts,
@@ -17,13 +18,15 @@ export function TrackButton({ slug }: { slug: string }) {
     errorMessage: "Something went wrong. Please try again.",
   });
 
+  const signInHref = useSignInHref();
+
   if (isLoading) return <span className="h-10 inline-block" aria-hidden="true" />;
 
   if (!user) {
     return (
       <p className="text-sm text-secondary">
         <Link
-          href="/auth/signin"
+          href={signInHref}
           className="font-medium text-accent hover:text-accent-hover"
         >
           Sign in to track this price

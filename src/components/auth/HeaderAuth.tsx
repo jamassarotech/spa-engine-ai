@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
+import { useSignInHref } from "./useSignInHref";
 
 /** Sign in link, or the account email with a sign-out button. */
 export function HeaderAuth() {
   const { user, isLoading, signOut } = useAuth();
+  const signInHref = useSignInHref();
 
   if (isLoading) return <span className="h-8 w-20" aria-hidden="true" />;
 
   if (!user) {
     return (
       <Link
-        href="/auth/signin"
+        href={signInHref}
         className="text-sm font-medium text-primary hover:text-accent transition-colors"
       >
         Sign in

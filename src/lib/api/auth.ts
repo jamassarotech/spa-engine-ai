@@ -5,9 +5,15 @@
 import { apiGet, apiPost } from "./client";
 import type { AuthUser, VerifyResponse } from "@/types/api";
 
-/** Ask the API to email a sign-in link. */
-export async function requestMagicLink(email: string): Promise<void> {
-  await apiPost<{ message: string }>("/api/auth/magic-link", { email });
+/** Ask the API to email a sign-in link; `returnTo` (a same-site path) is where the link brings the shopper back to. */
+export async function requestMagicLink(
+  email: string,
+  returnTo?: string | null,
+): Promise<void> {
+  await apiPost<{ message: string }>("/api/auth/magic-link", {
+    email,
+    ...(returnTo && { returnTo }),
+  });
 }
 
 /**
