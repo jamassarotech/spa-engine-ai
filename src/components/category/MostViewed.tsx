@@ -31,7 +31,7 @@ export function MostViewed({ categoryName, products }: MostViewedProps) {
               </span>
               <span className="block mt-2 text-sm text-[color:var(--cat-muted)]">
                 {product.views.toLocaleString("en-US")}{" "}
-                {product.views === 1 ? "view" : "views"} this week
+                {product.views === 1 ? "view" : "views"} recently
               </span>
             </Link>
           </li>
