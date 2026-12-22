@@ -26,6 +26,12 @@ export function HeaderAuth() {
         {user.email}
       </span>
       <Link
+        href="/tracked"
+        className="font-medium text-primary hover:text-accent transition-colors"
+      >
+        Tracked prices
+      </Link>
+      <Link
         href="/saved"
         className="font-medium text-primary hover:text-accent transition-colors"
       >
