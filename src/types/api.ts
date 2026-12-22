@@ -192,6 +192,8 @@ export interface Offer {
   url: string;
   isAffiliate: boolean;
   lastCheckedAt: string;
+  /** True when the price was last checked more than 24 hours ago. */
+  isStale: boolean;
 }
 
 /** A Product as listed on a Research Report. */
