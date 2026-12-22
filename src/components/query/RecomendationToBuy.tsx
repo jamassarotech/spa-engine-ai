@@ -98,6 +98,8 @@ export function RecommendationToBuy({
         </div>
       </div>
       <p className="text-green-900 text-xs mt-4">
+        {products.some((p) => p.offers.some((o) => o.isAffiliate)) &&
+          "Some Offer links are affiliate links: we may earn a commission if you buy through them, at no extra cost to you. Commission never affects Vendor order. "}
         The score reflects how well the research sources rate the Product. Offer
         prices are checked automatically and may have changed.
       </p>
