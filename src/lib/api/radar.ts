@@ -6,12 +6,13 @@
 import { apiGet } from "./client";
 import type { RadarEntry } from "@/types/api";
 
-/** Live Radar Entries, newest first, optionally limited to a Category slug */
+/** Live Radar Entries, newest first, optionally limited to a Category and/or Brand slug */
 export async function getRadarEntries(
-  filters: { category?: string; limit?: number } = {},
+  filters: { category?: string; brand?: string; limit?: number } = {},
 ): Promise<RadarEntry[]> {
   const params = new URLSearchParams();
   if (filters.category) params.set("category", filters.category);
+  if (filters.brand) params.set("brand", filters.brand);
   if (filters.limit) params.set("limit", String(filters.limit));
   const qs = params.toString();
   const res = await apiGet<{ entries: RadarEntry[] }>(
