@@ -249,3 +249,22 @@ export interface VerifyResponse {
   sessionToken: string;
   user: AuthUser;
 }
+
+// Price tracking and alerts
+export interface TrackedProduct {
+  slug: string;
+  name: string;
+  trackedSince: string;
+}
+
+/** One Vendor price change for a tracked Product (GET /api/tracked/activity). */
+export interface PriceActivityItem {
+  product: { slug: string; name: string };
+  vendor: string;
+  previousPrice: number;
+  price: number;
+  /** Negative for a drop */
+  change: number;
+  currency: string;
+  changedAt: string;
+}

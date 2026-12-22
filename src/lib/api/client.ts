@@ -100,6 +100,9 @@ export async function apiClient<T>(
       throw new APIClientError(errorMessage, response.status);
     }
 
+    // No Content (e.g. sign-out, stop tracking)
+    if (response.status === 204) return undefined as T;
+
     // Parse and return JSON response
     const data = await response.json();
     return data as T;

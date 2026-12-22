@@ -25,6 +25,12 @@ export function HeaderAuth() {
       <span className="hidden sm:inline text-secondary" title="Signed in">
         {user.email}
       </span>
+      <Link
+        href="/tracked"
+        className="font-medium text-primary hover:text-accent transition-colors"
+      >
+        Tracked prices
+      </Link>
       <button
         type="button"
         onClick={signOut}
