@@ -188,3 +188,17 @@ export interface RecommendationProps {
   score: number;
   summary: string;
 }
+
+// ---------------------------------------------------------------------------
+// Auth (magic-link sign-in)
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  id: string;
+  email: string;
+}
+
+export interface VerifyResponse {
+  sessionToken: string;
+  user: AuthUser;
+}
