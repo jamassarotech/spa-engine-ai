@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
+import { headerLinkClass } from "./headerLinkClass";
 import { useSignInHref } from "./useSignInHref";
 
 /** Sign in link, or the account email with a sign-out button. `themed` reads colours from the surrounding Category theme. */
@@ -9,9 +10,7 @@ export function HeaderAuth({ themed = false }: { themed?: boolean }) {
   const { user, isLoading, signOut } = useAuth();
   const signInHref = useSignInHref();
 
-  const link = themed
-    ? "font-medium text-[color:var(--cat-text)] hover:text-[color:var(--cat-accent)] transition-colors"
-    : "font-medium text-primary hover:text-accent transition-colors";
+  const link = headerLinkClass(themed);
 
   if (isLoading) return <span className="h-8 w-20" aria-hidden="true" />;
 

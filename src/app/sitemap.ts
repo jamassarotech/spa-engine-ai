@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { CATEGORY_THEMES } from "@/lib/categoryThemes";
 
 /**
  * Generate sitemap.xml
@@ -15,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
-    ...["tvs", "tech", "video-games"].map((slug) => ({
+    ...Object.keys(CATEGORY_THEMES).map((slug) => ({
       url: `${baseUrl}/categories/${slug}`,
       lastModified: new Date(),
       changeFrequency: "daily" as const,

@@ -156,3 +156,7 @@ spa-engine-ai/
 ## License
 
 MIT
+
+## Sign-in return target
+
+The header's sign-in link carries the current page's path (`/auth/signin?next=<path>`). Only the pathname is carried, not the query string: reading the query string in the header needs `useSearchParams`, which forces every page behind a Suspense boundary. The API accepts a query string in `returnTo`, so this can be added later. `safeReturnPath` (`src/lib/auth/returnPath.ts`) mirrors the API's validator; `npm run test:return-path` checks it against `scripts/return-path-cases.json`, the same list as the API's `tests/fixtures/return-path-cases.json`.

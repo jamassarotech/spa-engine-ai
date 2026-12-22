@@ -20,6 +20,8 @@
   /* Focus visible styles for better keyboard navigation */
   *:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
+    /* Inside a Category theme the ring takes the theme accent: the default blue is under 3:1 on the dark theme surfaces */
+    outline-color: var(--cat-accent, theme("colors.accent.DEFAULT"));
   }
 
   /* Reduce motion for users who prefer it */

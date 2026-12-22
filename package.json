@@ -6,6 +6,7 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
+    "test:return-path": "node scripts/check-return-path.mjs",
     "lint": "next lint"
   },
   "dependencies": {
