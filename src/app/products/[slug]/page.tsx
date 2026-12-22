@@ -1,13 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPriceHistory, getProductBySlug } from "@/lib/api/products";
+import { getPriceHistory, getProductBySlug, getProductEvidence } from "@/lib/api/products";
 import { Header } from "@/components/layout/Header";
 import { TrackButton } from "@/components/tracking/TrackButton";
 import { SaveButton } from "@/components/saved/SaveButton";
 import { DealScorePanel } from "@/components/product/DealScore";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { OffersTable } from "@/components/product/OffersTable";
+import { ProductEvidence } from "@/components/product/ProductEvidence";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
 import { safeHttpUrl } from "@/lib/utils/safeUrl";
 import { JsonLd } from "@/lib/utils/jsonLd";
@@ -49,6 +50,7 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound();
   // The chart is an extra: the page still renders when the history cannot be read
   const history = await getPriceHistory(params.slug).catch(() => null);
+  const evidence = await getProductEvidence(params.slug).catch(() => null);
 
   // Offers with a link that is not plain http(s) never reach structured data
   const schemaOffers = product.offers.filter((offer) => safeHttpUrl(offer.url));
@@ -107,6 +109,7 @@ export default async function ProductPage({ params }: PageProps) {
           <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
           {history && <PriceHistoryChart points={history.points} />}
+          <ProductEvidence evidence={evidence} />
           <p className="text-xs text-secondary mt-4">
             Prices are checked automatically and may have changed since. Always
             confirm the price at the Vendor.
