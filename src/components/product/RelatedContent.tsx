@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
-import { safeHttpUrl } from "@/lib/utils/safeUrl";
+import { ExternalLink } from "@/components/ui/ExternalLink";
+import { CARD_SURFACE } from "@/components/ui/Card";
 import type { RelatedContent as RelatedContentData } from "@/types/api";
 
 /**
  * Related Products, Research Reports and Radar Entries of a Product.
  * Renders nothing when there is nothing related.
  */
-export function RelatedContent({ related }: { related?: RelatedContentData }) {
-  if (!related) return null;
+export function RelatedContent({ related }: { related: RelatedContentData }) {
   const { products, reports, radarEntries } = related;
   if (products.length === 0 && reports.length === 0 && radarEntries.length === 0) {
     return null;
@@ -28,7 +28,7 @@ export function RelatedContent({ related }: { related?: RelatedContentData }) {
               <li key={p.slug}>
                 <Link
                   href={`/products/${p.slug}`}
-                  className="block border border-border rounded-xl bg-background p-4 shadow-card hover:shadow-card-hover transition-smooth"
+                  className={`block ${CARD_SURFACE} p-4 shadow-card hover:shadow-card-hover transition-smooth`}
                 >
                   <span className="font-medium text-primary">{p.name}</span>
                   {(p.brand || p.category) && (
@@ -62,26 +62,19 @@ export function RelatedContent({ related }: { related?: RelatedContentData }) {
         <div>
           <h3 className="text-sm font-medium text-secondary mb-2">On the Tech Radar</h3>
           <ul className="space-y-3">
-            {radarEntries.map((e) => {
-              const href = safeHttpUrl(e.sourceUrl);
-              return (
-                <li key={e.id} className="border border-border rounded-xl bg-background p-4">
+            {radarEntries.map((e) => (
+                <li key={e.id} className={`${CARD_SURFACE} p-4`}>
                   <p className="font-medium text-primary">{e.title}</p>
                   <p className="text-sm text-secondary mt-1">{e.summary}</p>
                   <p className="text-xs text-secondary mt-2">
-                    {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-accent hover:text-accent-hover underline">
-                        {e.sourcePortal}
-                      </a>
-                    ) : (
-                      e.sourcePortal
-                    )}
+                    <ExternalLink href={e.sourceUrl} className="text-accent hover:text-accent-hover underline">
+                      {e.sourcePortal}
+                    </ExternalLink>
                     {" · "}
                     {formatRelativeTime(e.publishedAt)}
                   </p>
                 </li>
-              );
-            })}
+            ))}
           </ul>
         </div>
       )}

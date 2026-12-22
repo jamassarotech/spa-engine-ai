@@ -1,5 +1,5 @@
 import type { ProductImage, ProductSpec } from "@/types/api";
-import { safeHttpUrl } from "@/lib/utils/safeUrl";
+import { safeImages } from "@/lib/utils/safeUrl";
 
 interface ProductMediaProps {
   images: ProductImage[];
@@ -11,8 +11,7 @@ interface ProductMediaProps {
  * no placeholder image, no empty specifications list. Server component.
  */
 export function ProductMedia({ images, specs }: ProductMediaProps) {
-  // Image links come from a third-party aggregator: only plain web links are rendered
-  const shown = images.filter((image) => safeHttpUrl(image.url));
+  const shown = safeImages(images);
   if (shown.length === 0 && specs.length === 0) return null;
 
   return (

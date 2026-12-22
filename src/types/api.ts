@@ -52,12 +52,21 @@ export interface ConPoint {
   sources: string[];
 }
 
+/** How serious a Warning is. */
+export type Severity = "low" | "medium" | "high";
+
 /**
  * Warning with severity level
  */
 export interface Warning {
   warning: string;
-  severity: "low" | "medium" | "high";
+  severity: Severity;
+}
+
+/** A Brand, Category or similar thing a page links to. */
+export interface NamedRef {
+  slug: string;
+  name: string;
 }
 
 /**
@@ -234,8 +243,8 @@ export interface RelatedContent {
   products: {
     slug: string;
     name: string;
-    brand: { slug: string; name: string } | null;
-    category: { slug: string; name: string } | null;
+    brand: NamedRef | null;
+    category: NamedRef | null;
   }[];
   reports: { slug: string; title: string }[];
   radarEntries: {
@@ -248,7 +257,6 @@ export interface RelatedContent {
   }[];
 }
 
-/** A Product page (GET /api/products/:slug). */
 /** An image of a Product from the shopping aggregator, with descriptive alt text. */
 export interface ProductImage {
   url: string;
@@ -261,17 +269,17 @@ export interface ProductSpec {
   value: string;
 }
 
+/** A Product page (GET /api/products/:slug). */
 export interface Product {
-  /** Absent when the API predates related content */
-  related?: RelatedContent;
   slug: string;
   name: string;
-  brand?: { slug: string; name: string } | null;
-  /** Empty (or absent) when the Product has none: the page shows no image area. */
-  images?: ProductImage[];
-  specs?: ProductSpec[];
+  brand: NamedRef | null;
+  /** Empty when the Product has none: the page shows no image area. */
+  images: ProductImage[];
+  specs: ProductSpec[];
   offers: Offer[];
   dealScore: DealScore | null;
+  related: RelatedContent;
 }
 
 /** One price seen for one Vendor at one check (GET /api/products/:slug/price-history). */
@@ -291,10 +299,7 @@ export interface PriceHistory {
 }
 
 // Categories (TVs, Tech)
-export interface CategoryFilterOption {
-  slug: string;
-  name: string;
-}
+export type CategoryFilterOption = NamedRef;
 
 export interface Category {
   slug: string;
@@ -453,6 +458,11 @@ export interface ProductEvidence {
   researched: boolean;
   /** False when the report's claims could not be checked by the Agent */
   verified: boolean;
+  /**
+   * Why pros, cons and warnings are empty for a researched Product: the report compares several
+   * Products ("multiple_products") or its claims were not verified ("unverified"); null when shown.
+   */
+  hiddenClaims: "multiple_products" | "unverified" | null;
   /** What to search to research a Product that has no report yet */
   researchQuery: string;
   report: {
@@ -465,5 +475,5 @@ export interface ProductEvidence {
   quotes: ProductEvidenceQuote[];
   pros: ProductEvidenceClaim[];
   cons: ProductEvidenceClaim[];
-  warnings: { warning: string; severity: "high" | "medium" | "low" }[];
+  warnings: { warning: string; severity: Severity }[];
 }
