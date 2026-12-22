@@ -27,6 +27,12 @@ export function Header({ minimal = false }: HeaderProps) {
 
         {/* Beta Badge */}
         <div className="flex items-center gap-3">
+          <Link
+            href="/radar"
+            className="text-sm font-medium text-primary hover:text-accent transition-colors"
+          >
+            Tech Radar
+          </Link>
           <span className="px-3 py-1 bg-accent/10 text-accent text-sm font-medium rounded-full border border-accent/20">
             Beta
           </span>
