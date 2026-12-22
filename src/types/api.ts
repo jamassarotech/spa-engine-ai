@@ -223,6 +223,8 @@ export interface Category {
   name: string;
   productTypes: CategoryFilterOption[];
   brands: CategoryFilterOption[];
+  /** Default questions that start a search */
+  starterQuestions: string[];
 }
 
 export interface CategoryProduct {
@@ -266,4 +268,20 @@ export interface RadarEntry {
   sourceUrl: string;
   publishedAt: string;
   status: "live" | "hidden";
+
+// Saved Research
+// ---------------------------------------------------------------------------
+
+export type SavedItemType = "report" | "product";
+
+export interface SavedItem {
+  type: SavedItemType;
+  slug: string;
+  title: string;
+  /** Research Reports only */
+  verdict: string | null;
+  confidence: "high" | "medium" | "low" | null;
+  sourceCount: number | null;
+  lastUpdated: string | null;
+  savedAt: string;
 }
