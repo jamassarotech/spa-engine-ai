@@ -24,6 +24,15 @@ export class APIClientError extends Error {
 }
 
 /**
+ * Authorization header for a signed-in shopper (browser only), shared by every API call
+ * including the streamed search.
+ */
+export function authHeaders(): Record<string, string> {
+  const token = getSessionToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+/**
  * Fetch with timeout
  */
 async function fetchWithTimeout(
@@ -65,9 +74,6 @@ export async function apiClient<T>(
     console.log(`[API] Fetching: ${url}`);
   }
 
-  // Signed-in shoppers send their session as a Bearer token (browser only)
-  const sessionToken = getSessionToken();
-
   try {
     const response = await fetchWithTimeout(
       url,
@@ -75,7 +81,7 @@ export async function apiClient<T>(
         ...options,
         headers: {
           "Content-Type": "application/json",
-          ...(sessionToken && { Authorization: `Bearer ${sessionToken}` }),
+          ...authHeaders(),
           ...options.headers,
         },
       },

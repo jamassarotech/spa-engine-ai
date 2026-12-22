@@ -43,7 +43,7 @@ export interface ConsListProps {
   cons: ConPoint[];
 }
 
-export interface RecommendationToBuyProps {
+export interface ProductPicksProps {
   products?: ReportProduct[];
 }
 

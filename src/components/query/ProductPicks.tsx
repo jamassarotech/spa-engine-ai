@@ -4,14 +4,14 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { Card } from "@/components/ui/Card";
-import { RecommendationToBuyProps } from "@/types/components";
+import { ProductPicksProps } from "@/types/components";
 import { DealScoreBadge } from "@/components/product/DealScore";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils/cn";
 
-export function RecommendationToBuy({
+export function ProductPicks({
   products,
-}: RecommendationToBuyProps) {
+}: ProductPicksProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 

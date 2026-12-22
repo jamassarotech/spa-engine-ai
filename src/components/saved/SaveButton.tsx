@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useAuthGatedToggle } from "@/components/shared/useAuthGatedToggle";
 import { listSaved, saveItem, unsaveItem } from "@/lib/api/saved";
 import { cn } from "@/lib/utils/cn";
 import type { SavedItemType } from "@/types/api";
@@ -15,30 +14,12 @@ interface SaveButtonProps {
 
 /** Save / unsave a Research Report or Product. Anonymous shoppers are sent to sign in. */
 export function SaveButton({ type, slug, className }: SaveButtonProps) {
-  const { user, isLoading } = useAuth();
-  const [saved, setSaved] = useState<boolean | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!user) {
-      setSaved(null);
-      return;
-    }
-    let cancelled = false;
-    listSaved()
-      .then((items) => {
-        if (!cancelled) {
-          setSaved(items.some((i) => i.type === type && i.slug === slug));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setSaved(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user, type, slug]);
+  const { user, isLoading, active: saved, pending, error, toggle } = useAuthGatedToggle({
+    resource: `${type}:${slug}`,
+    load: async () => (await listSaved()).some((i) => i.type === type && i.slug === slug),
+    set: (next) => (next ? saveItem(type, slug) : unsaveItem(type, slug)),
+    errorMessage: "Could not update. Try again.",
+  });
 
   const base =
     "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors";
@@ -54,24 +35,6 @@ export function SaveButton({ type, slug, className }: SaveButtonProps) {
         Sign in to save
       </Link>
     );
-  }
-
-  async function toggle() {
-    setPending(true);
-    setError(null);
-    try {
-      if (saved) {
-        await unsaveItem(type, slug);
-        setSaved(false);
-      } else {
-        await saveItem(type, slug);
-        setSaved(true);
-      }
-    } catch {
-      setError("Could not update. Try again.");
-    } finally {
-      setPending(false);
-    }
   }
 
   return (

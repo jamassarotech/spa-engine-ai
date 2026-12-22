@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/Badge";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
+import { safeHttpUrl } from "@/lib/utils/safeUrl";
 import type { Offer, OfferAvailability } from "@/types/api";
 
 const AVAILABILITY: Record<
@@ -43,6 +44,7 @@ export function OffersTable({ offers }: { offers: Offer[] }) {
           <tbody>
             {offers.map((offer, index) => {
               const availability = AVAILABILITY[offer.availability];
+              const href = safeHttpUrl(offer.url);
               return (
                 <tr
                   key={`${offer.vendor}-${index}`}
@@ -79,8 +81,9 @@ export function OffersTable({ offers }: { offers: Offer[] }) {
                     )}
                   </td>
                   <td className="px-4 py-4 text-right">
+                    {href ? (
                     <a
-                      href={offer.url}
+                      href={href}
                       target="_blank"
                       rel={
                         offer.isAffiliate
@@ -91,7 +94,10 @@ export function OffersTable({ offers }: { offers: Offer[] }) {
                     >
                       View at {offer.vendor}
                     </a>
-                    {offer.isAffiliate && (
+                    ) : (
+                      <span className="text-sm text-secondary">Link unavailable</span>
+                    )}
+                    {href && offer.isAffiliate && (
                       <p className="mt-1 text-xs text-secondary">
                         Affiliate link
                       </p>
