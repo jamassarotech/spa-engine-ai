@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { HeaderAuth } from "@/components/auth/HeaderAuth";
 
 interface HeaderProps {
   minimal?: boolean;
@@ -29,6 +30,7 @@ export function Header({ minimal = false }: HeaderProps) {
           <span className="px-3 py-1 bg-accent/10 text-accent text-sm font-medium rounded-full border border-accent/20">
             Beta
           </span>
+          <HeaderAuth />
         </div>
       </div>
     </header>

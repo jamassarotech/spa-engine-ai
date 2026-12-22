@@ -4,6 +4,7 @@
  */
 
 import type { APIError } from "@/types/api";
+import { getSessionToken } from "@/lib/auth/session";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 const API_TIMEOUT = parseInt(process.env.API_TIMEOUT || "10000", 10);
@@ -64,15 +65,19 @@ export async function apiClient<T>(
     console.log(`[API] Fetching: ${url}`);
   }
 
+  // Signed-in shoppers send their session as a Bearer token (browser only)
+  const sessionToken = getSessionToken();
+
   try {
     const response = await fetchWithTimeout(
       url,
       {
+        ...options,
         headers: {
           "Content-Type": "application/json",
+          ...(sessionToken && { Authorization: `Bearer ${sessionToken}` }),
           ...options.headers,
         },
-        ...options,
       },
       timeout,
     );

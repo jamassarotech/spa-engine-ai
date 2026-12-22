@@ -79,9 +79,10 @@ export async function getUserSearchHistory(
   page: number = 1,
   limit: number = 10,
 ): Promise<SearchHistoryResponse> {
+  // The API paginates with limit/offset
   const params = new URLSearchParams({
-    page: page.toString(),
     limit: limit.toString(),
+    offset: ((page - 1) * limit).toString(),
   });
 
   const raw = await apiGet<SearchHistoryResponseRaw>(
