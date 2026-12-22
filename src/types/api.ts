@@ -15,7 +15,7 @@ export interface QueryResult {
   warnings: Warning[];
   quotes: Quote[];
   sources: Sources;
-  recommendations?: RecommendationProps[];
+  products?: ReportProduct[];
 }
 
 /**
@@ -179,12 +179,33 @@ export interface CreateSearchResponse {
   createdAt: string;
 }
 
-/***
- * Recommendation to Buy Props
+/**
+ * Offers and Products
  */
-export interface RecommendationProps {
-  amazonUrl: string;
+export type OfferAvailability = "in_stock" | "preorder" | "out_of_stock";
+
+export interface Offer {
+  vendor: string;
+  price: number;
+  currency: string;
+  availability: OfferAvailability;
+  url: string;
+  isAffiliate: boolean;
+  lastCheckedAt: string;
+}
+
+/** A Product as listed on a Research Report. */
+export interface ReportProduct {
+  slug: string;
   name: string;
-  score: number;
   summary: string;
+  score: number;
+  offers: Offer[];
+}
+
+/** A Product page (GET /api/products/:slug). */
+export interface Product {
+  slug: string;
+  name: string;
+  offers: Offer[];
 }
