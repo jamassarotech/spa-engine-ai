@@ -291,8 +291,15 @@ export interface CategoryProduct {
   productType: string | null;
 }
 
+export interface MostViewedProduct extends CategoryProduct {
+  /** Views over the recent window (a count, nothing about who viewed) */
+  views: number;
+}
+
 export interface CategoryWithProducts extends Category {
   products: CategoryProduct[];
+  /** Most-viewed Products of the Category; empty when none were viewed recently */
+  mostViewed?: MostViewedProduct[];
 }
 
 // ---------------------------------------------------------------------------
