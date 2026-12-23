@@ -5,6 +5,8 @@ import { getCategoryBySlug } from "@/lib/api/categories";
 import { getRadarEntries } from "@/lib/api/radar";
 import { MostViewed } from "@/components/category/MostViewed";
 import { LatestRadar } from "@/components/category/LatestRadar";
+import { SearchBar } from "@/components/search/SearchBar";
+import { ProductCard } from "@/components/category/ProductCard";
 import { Header } from "@/components/layout/Header";
 import { FilterPills } from "@/components/category/FilterPills";
 import { StarterQuestions } from "@/components/category/StarterQuestions";
@@ -99,16 +101,22 @@ export default async function CategoryPage({
             >
               &larr; Back to search
             </Link>
-            <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[color:var(--cat-accent)]">
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.08em] text-[color:var(--cat-accent)]">
               {theme.eyebrow}
             </p>
-            <h1 className="text-page-title font-bold mt-2 mb-2">
-              {category.name}
+            <h1 className="mt-2 max-w-2xl text-4xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-balance">
+              {theme.headline}
             </h1>
-            <p className="text-[color:var(--cat-muted)] mb-8">
-              Products in {category.name}, filtered by Brand
-              {category.productTypes.length > 1 ? " and product type" : ""}.
+            <p className="mt-4 max-w-xl text-lg text-[color:var(--cat-muted)]">
+              {theme.lead}
             </p>
+            <div className="mt-8 mb-8">
+              <SearchBar
+                themed
+                placeholder={`Ask about ${category.name}...`}
+                buttonLabel="Ask the agent"
+              />
+            </div>
 
             <StarterQuestions questions={category.starterQuestions ?? []} />
 
@@ -154,30 +162,18 @@ export default async function CategoryPage({
                 )}
               </div>
             ) : (
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {category.products.map((product) => (
-                  <li key={product.slug}>
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="block h-full bg-[color:var(--cat-surface)] border border-[color:var(--cat-border)] rounded-xl p-5 shadow-card hover:bg-[color:var(--cat-surface-hover)] hover:border-[color:var(--cat-accent)] transition-smooth"
-                    >
-                      {product.brand && (
-                        <span className="block text-xs font-semibold uppercase tracking-wide text-[color:var(--cat-accent)]">
-                          {product.brand}
-                        </span>
-                      )}
-                      <span className="block mt-1 text-lg font-bold text-[color:var(--cat-text)]">
-                        {product.name}
-                      </span>
-                      {product.productType && (
-                        <span className="block mt-2 text-sm text-[color:var(--cat-muted)]">
-                          {product.productType}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <section aria-labelledby="hot-right-now">
+                <h2 id="hot-right-now" className="text-2xl font-bold mb-4">
+                  {filtered ? "Matching products" : "Hot right now"}
+                </h2>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {category.products.map((product) => (
+                    <li key={product.slug}>
+                      <ProductCard product={product} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             <MostViewed

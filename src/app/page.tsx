@@ -3,6 +3,8 @@ import { SearchHero } from "@/components/home/SearchHero";
 import { Header } from "@/components/layout/Header";
 import { SiteCounts } from "@/components/home/SiteCounts";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
+import { HomeRadar } from "@/components/home/HomeRadar";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import { HistorySidebar } from "@/components/history/HistorySidebar";
 import {
   JsonLd,
@@ -38,23 +40,21 @@ export default function HomePage() {
       <JsonLd data={generateOrganizationSchema()} />
       <JsonLd data={generateWebsiteSchema()} />
 
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-[#F5F7FC]">
         <Header />
 
         <div className="flex flex-1">
           {/* Left Sidebar - History */}
           <HistorySidebar />
 
-          {/* Center Content - Search Hero */}
-          <main
-            id="main-content"
-            className="flex-1 flex flex-col items-center justify-center"
-          >
+          <main id="main-content" className="flex-1 min-w-0">
             <SearchHero />
-            <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
               <SiteCounts />
-              <CategoryTiles />
             </div>
+            <CategoryTiles />
+            <HomeRadar />
+            <HowItWorks />
           </main>
         </div>
       </div>

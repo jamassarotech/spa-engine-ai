@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Suspense } from "react";
 import { inter } from "@/styles/fonts";
 import { AnalyticsTracker } from "@/components/shared/AnalyticsTracker";
+import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 
@@ -94,7 +95,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className={inter.className}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <Footer />
+        </AuthProvider>
 
         {/* Analytics Tracker - tracks client-side navigation */}
         {GA_ID && (

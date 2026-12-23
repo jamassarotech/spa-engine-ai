@@ -18,7 +18,11 @@ export function HeaderAuth({ themed = false }: { themed?: boolean }) {
     return (
       <Link
         href={signInHref}
-        className={`text-sm ${link}`}
+        className={
+          themed
+            ? "text-sm font-semibold rounded-full px-5 py-2 bg-[color:var(--cat-accent)] text-[color:var(--cat-on-accent)] hover:opacity-90 transition-opacity"
+            : "text-sm font-semibold rounded-full px-5 py-2 bg-accent-hover text-white hover:bg-accent transition-colors"
+        }
       >
         Sign in
       </Link>
@@ -35,12 +39,6 @@ export function HeaderAuth({ themed = false }: { themed?: boolean }) {
         className={link}
       >
         Tracked prices
-      </Link>
-      <Link
-        href="/saved"
-        className={link}
-      >
-        Saved
       </Link>
       <button
         type="button"

@@ -39,6 +39,7 @@ export default async function RadarPage({ searchParams }: PageProps) {
     if (categorySlug && c.slug !== categorySlug) continue;
     for (const b of c.brands) brandOptions.set(b.slug, b.name);
   }
+  const portals = Array.from(new Set(entries.flatMap((e) => e.sources.map((src) => src.portal)))).sort();
   const href = (next: { category?: string; brand?: string }) => {
     const qs = new URLSearchParams();
     if (next.category) qs.set("category", next.category);
@@ -51,13 +52,16 @@ export default async function RadarPage({ searchParams }: PageProps) {
     <>
       <Header minimal />
       <main id="main-content" className="min-h-screen bg-background py-8">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-page-title font-bold text-primary mb-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-accent-hover">
             Tech Radar
+          </p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-primary mb-2">
+            What&apos;s coming, before you buy.
           </h1>
-          <p className="text-secondary mb-8">
-            New and upcoming technology, newest first. Every entry cites its
-            source.
+          <p className="text-secondary mb-8 max-w-2xl">
+            New and upcoming technology from trusted portals, summarised by our
+            agent, newest first. Every entry links to its source.
           </p>
 
           <div className="mb-8 space-y-4">
@@ -83,6 +87,8 @@ export default async function RadarPage({ searchParams }: PageProps) {
             />
           </div>
 
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
+          <div>
           {entries.length === 0 ? (
             <EmptyState
               title="Nothing on the radar yet"
@@ -152,6 +158,39 @@ export default async function RadarPage({ searchParams }: PageProps) {
               ))}
             </ul>
           )}
+          </div>
+          <aside className="space-y-5 lg:sticky lg:top-6">
+            <section aria-labelledby="how-entries" className="rounded-2xl border border-border bg-background p-5 shadow-card">
+              <h2 id="how-entries" className="text-xs font-bold uppercase tracking-wider text-secondary">
+                How entries are made
+              </h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-primary">
+                <li>The agent reads approved portals through their feeds.</li>
+                <li>It summarises what the source says and adds nothing.</li>
+                <li>Quotes are exact. Anything it can&apos;t verify is dropped.</li>
+                <li>Entries are published automatically. If one looks wrong, report it and it&apos;s hidden until checked.</li>
+              </ol>
+            </section>
+            {portals.length > 0 && (
+              <section aria-labelledby="portals" className="rounded-2xl border border-border bg-background p-5 shadow-card">
+                <h2 id="portals" className="text-xs font-bold uppercase tracking-wider text-secondary">
+                  Portals on this page
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {portals.map((portal) => (
+                    <li key={portal} className="rounded-full bg-[#E6ECFA] px-3 py-1 text-xs font-medium text-[#1E293B]">
+                      {portal}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <p className="rounded-xl bg-[#E6ECFA] p-4 text-sm text-[#1E293B]">
+              Radar entries link to Products when we have them, so news turns
+              into shopping.
+            </p>
+          </aside>
+          </div>
           <p className="mt-8 text-sm text-secondary">
             <Link href="/" className="hover:text-primary">
               &larr; Back to search

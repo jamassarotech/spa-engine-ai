@@ -5,8 +5,9 @@ import { getPriceHistory, getProductBySlug, getProductEvidence } from "@/lib/api
 import { Header } from "@/components/layout/Header";
 import { TrackButton } from "@/components/tracking/TrackButton";
 import { SaveButton } from "@/components/saved/SaveButton";
+import { ProductHero } from "@/components/product/ProductHero";
 import { DealScorePanel } from "@/components/product/DealScore";
-import { ProductMedia } from "@/components/product/ProductMedia";
+import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { OffersTable } from "@/components/product/OffersTable";
 import { ProductEvidence } from "@/components/product/ProductEvidence";
 import { PriceHistoryChart } from "@/components/product/PriceHistoryChart";
@@ -91,31 +92,38 @@ export default async function ProductPage({ params }: PageProps) {
       <Header minimal />
       <main id="main-content" className="min-h-screen bg-background py-8">
         <JsonLd data={schema} />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="text-sm text-secondary hover:text-primary">
-            &larr; Back to search
-          </Link>
-          <div className="flex flex-wrap items-start justify-between gap-4 mt-4 mb-2">
-            <h1 className="text-page-title font-bold text-primary">
-              {product.name}
-            </h1>
-            <SaveButton type="product" slug={product.slug} />
-          </div>
-          {product.brand && (
-            <p className="text-sm text-secondary mb-2">Brand: {product.brand.name}</p>
-          )}
-          <p className="text-secondary mb-8">
-            Offers from {product.offers.length === 1 ? "1 Vendor" : `${product.offers.length} Vendors`}
-            , ordered by price and availability.
-          </p>
-          <div className="mb-6">
-            <TrackButton slug={product.slug} />
-          </div>
-          <ProductMedia images={product.images} specs={product.specs} />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="text-sm text-secondary mb-5">
+            <Link href="/" className="hover:text-primary">Home</Link>
+            {product.category && (
+              <>
+                {" "}&rsaquo;{" "}
+                <Link href={`/categories/${product.category.slug}`} className="hover:text-primary">
+                  {product.category.name}
+                </Link>
+              </>
+            )}
+            {" "}&rsaquo; <span className="text-primary">{product.name}</span>
+          </nav>
+          <ProductHero
+            product={product}
+            history={history}
+            actions={
+              <>
+                <TrackButton slug={product.slug} />
+                <SaveButton type="product" slug={product.slug} />
+              </>
+            }
+          />
           <DealScorePanel dealScore={product.dealScore} />
           <OffersTable offers={product.offers} />
-          {history && <PriceHistoryChart points={history.points} />}
-          <ProductEvidence evidence={evidence} />
+          <div className="mt-8 grid gap-6 lg:grid-cols-[3fr_2fr] items-start">
+            {history ? <PriceHistoryChart points={history.points} /> : <div />}
+            <ProductSpecs specs={product.specs} />
+          </div>
+          <div className="mt-8">
+            <ProductEvidence evidence={evidence} />
+          </div>
           <p className="text-xs text-secondary mt-4">
             Prices are checked automatically and may have changed since. Always
             confirm the price at the Vendor.

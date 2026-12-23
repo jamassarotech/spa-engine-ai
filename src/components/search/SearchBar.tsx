@@ -8,16 +8,21 @@ import { trackSearchStart } from "@/lib/utils/analytics";
 
 interface SearchBarProps {
   placeholder?: string;
+  buttonLabel?: string;
   defaultValue?: string;
   autoFocus?: boolean;
   className?: string;
+  /** Take colours from the surrounding Category theme (--cat-* variables) */
+  themed?: boolean;
 }
 
 export function SearchBar({
-  placeholder = "What are you looking for?",
+  placeholder = "Best OLED TV under $1,500 for gaming",
+  buttonLabel = "Start research",
   defaultValue = "",
   autoFocus = false,
   className = "",
+  themed = false,
 }: SearchBarProps) {
   const [query, setQuery] = useState(defaultValue);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,9 +51,9 @@ export function SearchBar({
   return (
     <div className={className}>
       <form onSubmit={handleSubmit}>
-        <div className="bg-background border-2 border-border rounded-2xl p-1 shadow-card max-w-3xl mx-auto flex items-center gap-2 hover:border-accent/30 focus-within:border-accent transition-colors">
+        <div className={themed ? "bg-[color:var(--cat-surface)] border-[1.5px] border-[color:var(--cat-border)] rounded-full py-2.5 pr-2.5 pl-3 sm:pl-5 max-w-[760px] flex items-center gap-2 focus-within:border-[color:var(--cat-accent)] transition-colors" : "bg-background border-[1.5px] border-[#CBD5E1] rounded-full py-2.5 pr-2.5 pl-3 sm:pl-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] max-w-[760px] mx-auto flex items-center gap-2 hover:border-accent/50 focus-within:border-accent transition-colors"}>
           {/* Search Icon */}
-          <div className="pl-3 sm:pl-5 pr-2 sm:pr-3 text-secondary">
+          <div className={themed ? "pr-1 sm:pr-2 text-[color:var(--cat-muted)]" : "pr-1 sm:pr-2 text-secondary"}>
             <svg
               className="w-5 h-5"
               fill="none"
@@ -68,21 +73,22 @@ export function SearchBar({
           {/* Input */}
           <input
             type="text"
+            aria-label="What do you want to research?"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
             autoFocus={autoFocus}
             disabled={isLoading}
-            className="flex-1 text-lg text-primary placeholder:text-secondary-light outline-none bg-transparent py-3 disabled:opacity-50"
+            className={`flex-1 min-w-0 text-lg outline-none bg-transparent py-2 disabled:opacity-50 ${themed ? "text-[color:var(--cat-text)] placeholder:text-[color:var(--cat-muted)]" : "text-primary placeholder:text-secondary"}`}
           />
 
           {/* Submit Button */}
           <button
             type="submit"
             disabled={!query.trim() || isLoading}
-            className="bg-accent text-white px-4 sm:px-6 py-3 rounded-xl hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium mr-1"
+            className={`px-5 sm:px-7 py-3.5 rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold whitespace-nowrap ${themed ? "bg-[color:var(--cat-accent)] text-[color:var(--cat-on-accent)] hover:opacity-90" : "bg-accent-hover text-white hover:bg-accent"}`}
           >
-            {isLoading ? "Searching..." : "Enter"}
+            {isLoading ? "Searching..." : buttonLabel}
           </button>
         </div>
       </form>

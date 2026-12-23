@@ -274,6 +274,8 @@ export interface Product {
   slug: string;
   name: string;
   brand: NamedRef | null;
+  category?: NamedRef | null;
+  productType?: NamedRef | null;
   /** Empty when the Product has none: the page shows no image area. */
   images: ProductImage[];
   specs: ProductSpec[];
@@ -315,6 +317,10 @@ export interface CategoryProduct {
   name: string;
   brand: string | null;
   productType: string | null;
+  /** First stored image, or null */
+  image?: ProductImage | null;
+  /** Lowest stored price across Vendors, counted from Offers; null when the Product has none */
+  bestPrice?: { price: number; currency: string; stores: number; checkedAt: string } | null;
 }
 
 export interface MostViewedProduct extends CategoryProduct {
