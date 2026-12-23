@@ -27,18 +27,10 @@ export function DealScorePanel({ dealScore }: { dealScore: DealScoreData | null 
       aria-labelledby="deal-score"
       className="mb-8 border border-border rounded-xl bg-background shadow-card p-5"
     >
-      <div className="flex items-center gap-4">
-        <div>
-          <h2 id="deal-score" className="text-xs font-bold tracking-wider text-secondary uppercase">
-            Deal Score
-          </h2>
-          <div className="text-3xl font-extrabold text-accent">{dealScore.value}</div>
-        </div>
-        <p className="text-sm text-primary">
-          <strong>How the Deal Score is worked out:</strong> {dealScore.explanation}
-        </p>
-      </div>
-      <ul className="mt-4 space-y-3">
+      <h2 id="deal-score" className="text-lg font-bold text-primary">
+        Deal Score breakdown
+      </h2>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
         {dealScore.components.map((c) => (
           <li key={c.key}>
             <div className="flex justify-between text-sm">

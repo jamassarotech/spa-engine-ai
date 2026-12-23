@@ -10,6 +10,7 @@ import { trackSearchComplete, trackError } from "@/lib/utils/analytics";
 import { SearchProgress } from "./SearchProgress";
 import { QueryHeader } from "./QueryHeader";
 import { SaveButton } from "@/components/saved/SaveButton";
+import { TrustIndicator } from "@/components/shared/TrustIndicator";
 import { QuickVerdict } from "./QuickVerdict";
 import { ProsList } from "./ProsList";
 import { ConsList } from "./ConsList";
@@ -122,7 +123,7 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
     products,
   } = data;
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Save / unsave */}
       <div className="flex justify-end mb-4">
         <SaveButton type="report" slug={slug} />
@@ -136,23 +137,29 @@ export function QueryPageClient({ slug, initialData }: QueryPageClientProps) {
         sourceCount={metadata.sourceCount}
       />
 
-      {/* Quick Verdict */}
-      <QuickVerdict verdict={summary.verdict} />
+      {/* Verdict, with the confidence it rests on */}
+      <div className="mb-12 grid gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+        <QuickVerdict verdict={summary.verdict} />
+        <div className="rounded-2xl border border-border bg-background p-6 shadow-card flex flex-col justify-center">
+          <TrustIndicator confidence={metadata.confidence} />
+          <p className="mt-2 text-sm text-secondary">
+            confidence, {metadata.sourceCount} {metadata.sourceCount === 1 ? "source" : "sources"}
+          </p>
+        </div>
+      </div>
 
-      {/* Pros */}
-      <ProsList pros={pros} />
+      {/* Where to buy */}
+      <ProductPicks products={products} />
 
-      {/* Cons */}
-      <ConsList cons={cons} />
-
-      {/* Warnings */}
-      <WarningsList warnings={warnings} />
+      {/* Pros, Cons, Warnings side by side */}
+      <div className="mb-12 grid gap-5 lg:grid-cols-3">
+        <ProsList pros={pros} />
+        <ConsList cons={cons} />
+        <WarningsList warnings={warnings} />
+      </div>
 
       {/* Quotes */}
       <QuotesSection quotes={quotes} />
-
-      {/* Recommendation */}
-      <ProductPicks products={products} />
 
       {/* Sources */}
       <SourcesSection

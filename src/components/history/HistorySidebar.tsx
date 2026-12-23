@@ -91,48 +91,9 @@ export function HistorySidebar() {
 
   const hasHistory = history.length > 0;
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <aside className="hidden lg:block w-64 border-r border-border bg-background/50 p-6">
-        <div className="mb-4">
-          <div className="h-4 w-32 bg-border rounded animate-pulse" />
-        </div>
-        <ul className="space-y-3">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <li key={i} className="space-y-2">
-              <div className="h-4 bg-border rounded animate-pulse" />
-              <div className="h-3 w-20 bg-border rounded animate-pulse" />
-            </li>
-          ))}
-        </ul>
-      </aside>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <aside className="hidden lg:block w-64 border-r border-border bg-background/50 p-6">
-        <div className="text-center text-secondary text-sm">
-          <div className="text-4xl mb-2">⚠️</div>
-          <p>{error}</p>
-        </div>
-      </aside>
-    );
-  }
-
-  // Empty state
-  if (!hasHistory) {
-    return (
-      <aside className="hidden lg:block w-64 border-r border-border bg-background/50 p-6">
-        <div className="text-center text-secondary text-sm">
-          <div className="text-4xl mb-2">🔍</div>
-          <p>No searches yet</p>
-        </div>
-      </aside>
-    );
-  }
+  // Nothing to show while loading, on an error, or with no searches yet: the sidebar only
+  // appears once there is history, so first-time visitors see the full-width store layout.
+  if (isLoading || error || !hasHistory) return null;
 
   return (
     <>

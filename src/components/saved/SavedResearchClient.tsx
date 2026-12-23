@@ -56,7 +56,7 @@ function SavedCard({
         <div className="flex flex-wrap items-center gap-3 text-sm text-secondary">
           <TrustIndicator confidence={item.confidence} />
           <span className="text-border">•</span>
-          <span>{item.sourceCount ?? 0} sources</span>
+          <span>{item.sourceCount ?? 0} {item.sourceCount === 1 ? "source" : "sources"}</span>
           {item.lastUpdated && (
             <>
               <span className="text-border">•</span>

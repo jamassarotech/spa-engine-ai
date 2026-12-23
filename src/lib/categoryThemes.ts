@@ -22,6 +22,9 @@ export interface CategoryTheme {
   glow: string;
   /** Short label above the title */
   eyebrow: string;
+  /** Hero headline and lead paragraph on the Category page */
+  headline: string;
+  lead: string;
 }
 
 export const DEFAULT_THEME: CategoryTheme = {
@@ -35,6 +38,8 @@ export const DEFAULT_THEME: CategoryTheme = {
   onAccent: "#FFFFFF",
   glow: "rgba(37, 99, 235, 0.08)",
   eyebrow: "Category",
+  headline: "Find what fits.",
+  lead: "Tell the agent what you need and it compares the models and the stores for you.",
 };
 
 export const CATEGORY_THEMES: Record<string, CategoryTheme> = {
@@ -49,7 +54,9 @@ export const CATEGORY_THEMES: Record<string, CategoryTheme> = {
     accent: "#6D8BFF",
     onAccent: "#070A14",
     glow: "rgba(109, 139, 255, 0.25)",
-    eyebrow: "The showroom",
+    eyebrow: "The TV showroom",
+    headline: "Find the screen for your room.",
+    lead: "Samsung, LG, Sony and more. Tell the showroom agent how you watch and it compares the models and the stores for you.",
   },
   // Light silver
   tech: {
@@ -62,7 +69,9 @@ export const CATEGORY_THEMES: Record<string, CategoryTheme> = {
     accent: "#3A4A63",
     onAccent: "#FFFFFF",
     glow: "rgba(160, 170, 185, 0.35)",
-    eyebrow: "The lab",
+    eyebrow: "The tech lab",
+    headline: "Find the device that fits how you work.",
+    lead: "Apple and other top brands. Laptops, smartphones and more. Ask the agent and it compares the models and the stores for you.",
   },
   // Neon-dark arcade: violet-black with a mint neon accent (all text pairs are at least 7:1;
   // motion is covered by the global prefers-reduced-motion rule, the theme itself has none)
@@ -77,6 +86,8 @@ export const CATEGORY_THEMES: Record<string, CategoryTheme> = {
     onAccent: "#07130D",
     glow: "rgba(168, 85, 247, 0.32)",
     eyebrow: "Press start",
+    headline: "Find your next game or console.",
+    lead: "Consoles and games. Ask the agent and it compares the prices, the reviews and what is coming.",
   },
 };
 

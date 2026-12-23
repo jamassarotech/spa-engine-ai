@@ -11,6 +11,13 @@ interface HeaderProps {
   theme?: CategoryTheme;
 }
 
+const NAV_LINKS = [
+  { label: "TVs", href: "/categories/tvs" },
+  { label: "Tech", href: "/categories/tech" },
+  { label: "Tech Radar", href: "/radar" },
+  { label: "Saved", href: "/saved" },
+] as const;
+
 export function Header({ minimal = false, theme }: HeaderProps) {
   const themed = Boolean(theme);
   return (
@@ -23,7 +30,7 @@ export function Header({ minimal = false, theme }: HeaderProps) {
           : "w-full border-b border-border bg-background/80 backdrop-blur-sm"
       }
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-y-2">
         {/* Logo / Brand */}
         <Link
           href="/"
@@ -58,19 +65,29 @@ export function Header({ minimal = false, theme }: HeaderProps) {
           )}
         </Link>
 
-        {/* Beta Badge */}
+        {/* Store navigation */}
+        <nav
+          aria-label="Main"
+          className="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:ml-8 flex flex-wrap gap-x-6 gap-y-1 text-[15px]"
+        >
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={headerLinkClass(themed)}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Beta badge and sign-in */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/radar"
-            className={`text-sm ${headerLinkClass(themed)}`}
-          >
-            Tech Radar
-          </Link>
           <span
             className={
               themed
-                ? "px-3 py-1 text-sm font-medium rounded-full border border-[color:var(--cat-accent)] text-[color:var(--cat-accent)]"
-                : "px-3 py-1 bg-accent/10 text-accent text-sm font-medium rounded-full border border-accent/20"
+                ? "px-3 py-1 text-xs font-bold uppercase rounded-full border border-[color:var(--cat-accent)] text-[color:var(--cat-accent)]"
+                : "px-3 py-1 bg-[#DBE6FF] text-[#1E3A8A] text-xs font-bold uppercase rounded-full"
             }
           >
             Beta

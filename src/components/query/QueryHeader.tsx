@@ -1,11 +1,9 @@
 import { formatLastUpdated } from "@/lib/utils/formatDate";
-import { TrustIndicator } from "@/components/shared/TrustIndicator";
 import type { QueryHeaderProps } from "@/types/components";
 
 export function QueryHeader({
   title,
   lastUpdated,
-  confidence,
   sourceCount,
 }: QueryHeaderProps) {
   return (
@@ -23,14 +21,8 @@ export function QueryHeader({
         {/* Separator */}
         <span className="text-border">•</span>
 
-        {/* Trust Indicator */}
-        <TrustIndicator confidence={confidence} />
-
-        {/* Separator */}
-        <span className="text-border">•</span>
-
         {/* Source Count */}
-        <span>{sourceCount} sources analyzed</span>
+        <span>{sourceCount} {sourceCount === 1 ? "source" : "sources"} analyzed</span>
       </div>
     </div>
   );

@@ -11,11 +11,11 @@ export function WarningsList({ warnings }: WarningsListProps) {
   if (warnings.length === 0) return null;
 
   return (
-    <section className="mb-12">
+    <section className="h-full bg-background border border-border rounded-2xl p-6 shadow-card">
       {/* Section Header */}
-      <div className="flex items-center gap-2 mb-6">
+      <div className="flex items-center gap-2 mb-4">
         <span className="text-warning text-xl">⚠</span>
-        <h2 className="text-section-title font-semibold text-primary">
+        <h2 className="text-lg font-bold text-primary">
           Warnings
         </h2>
       </div>
