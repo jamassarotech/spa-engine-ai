@@ -320,7 +320,7 @@ export interface CategoryProduct {
   /** First stored image, or null */
   image?: ProductImage | null;
   /** Lowest stored price across Vendors, counted from Offers; null when the Product has none */
-  bestPrice?: { price: number; currency: string; stores: number; checkedAt: string } | null;
+  bestPrice?: { price: number; currency: string; availability?: OfferAvailability; stores: number; checkedAt: string } | null;
 }
 
 export interface MostViewedProduct extends CategoryProduct {

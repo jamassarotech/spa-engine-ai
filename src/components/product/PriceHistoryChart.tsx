@@ -1,16 +1,17 @@
 import { formatPrice } from "@/lib/utils/formatPrice";
+import { isBetterOffer } from "@/lib/utils/offerRank";
 import type { PricePoint } from "@/types/api";
 
 const WIDTH = 640;
 const HEIGHT = 200;
 const PAD = { top: 16, right: 16, bottom: 28, left: 64 };
 
-/** The lowest price seen at each check, oldest first. */
+/** The best price seen at each check (in stock first), oldest first. */
 function bestPriceByCheck(points: PricePoint[]) {
   const byTime = new Map<string, PricePoint>();
   for (const p of points) {
     const best = byTime.get(p.checkedAt);
-    if (!best || p.price < best.price) byTime.set(p.checkedAt, p);
+    if (!best || isBetterOffer(p, best)) byTime.set(p.checkedAt, p);
   }
   return [...byTime.values()].sort(
     (a, b) => new Date(a.checkedAt).getTime() - new Date(b.checkedAt).getTime(),
