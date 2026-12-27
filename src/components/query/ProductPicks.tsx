@@ -20,7 +20,8 @@ export function ProductPicks({ products }: ProductPicksProps) {
       </p>
       <ul className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {sortedRecommendations.map((rec, index) => {
-          const cheapest = rec.offers.length > 0 ? rec.offers.reduce((a, o) => (o.price < a.price ? o : a)) : null;
+          // The API ranks Offers in stock first, so the first one is the best a shopper can buy
+          const cheapest = rec.offers[0] ?? null;
           return (
             <li key={rec.slug}>
               <Link
@@ -48,6 +49,9 @@ export function ProductPicks({ products }: ProductPicksProps) {
                         {formatPrice(cheapest.price, cheapest.currency)}
                       </span>{" "}
                       <span className="text-sm text-secondary">at {cheapest.vendor}</span>
+                      {cheapest.availability === "out_of_stock" && (
+                        <span className="block text-xs font-semibold text-secondary">Out of stock</span>
+                      )}
                       <span className="block mt-1 text-xs text-secondary">
                         {rec.offers.length} {rec.offers.length === 1 ? "Offer" : "Offers"}
                       </span>

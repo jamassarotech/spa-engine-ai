@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
-import type { Product, PriceHistory } from "@/types/api";
+import type { Product, PriceHistory, PricePoint } from "@/types/api";
 import { safeImages } from "@/lib/utils/safeUrl";
 import { formatPrice } from "@/lib/utils/formatPrice";
+import { isBetterOffer } from "@/lib/utils/offerRank";
 
-/** Lowest price at the earliest check and the days between that check and the newest one; null when there is one check or none. */
+/** Best price at the earliest check (in stock first) and the days between that check and the newest one; null when there is one check or none. */
 function sinceFirstCheck(history: PriceHistory | null) {
   if (!history || history.points.length === 0) return null;
-  const byTime = new Map<number, number>();
+  const byTime = new Map<number, PricePoint>();
   for (const p of history.points) {
     const t = new Date(p.checkedAt).getTime();
-    byTime.set(t, Math.min(byTime.get(t) ?? Infinity, p.price));
+    const current = byTime.get(t);
+    if (!current || isBetterOffer(p, current)) byTime.set(t, p);
   }
   const times = [...byTime.keys()].sort((a, b) => a - b);
   if (times.length < 2) return null;
   const days = Math.max(1, Math.round((times[times.length - 1] - times[0]) / 86_400_000));
-  return { firstPrice: byTime.get(times[0])!, days, currency: history.points[0].currency };
+  return { firstPrice: byTime.get(times[0])!.price, days, currency: history.points[0].currency };
 }
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
@@ -42,8 +44,10 @@ export function ProductHero({
 }) {
   const images = safeImages(product.images);
   const [main, ...more] = images;
-  const best = product.offers.length > 0 ? Math.min(...product.offers.map((o) => o.price)) : null;
-  const currency = product.offers[0]?.currency ?? "USD";
+  // The API ranks Offers in stock first, so the first one is the best a shopper can buy
+  const bestOffer = product.offers[0] ?? null;
+  const best = bestOffer ? bestOffer.price : null;
+  const currency = bestOffer?.currency ?? "USD";
   const since = sinceFirstCheck(history);
   const change = best !== null && since ? best - since.firstPrice : null;
 
@@ -89,7 +93,14 @@ export function ProductHero({
         {(product.dealScore || best !== null) && (
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
             {product.dealScore && <Tile label="Deal Score"><span className="text-accent-hover">{product.dealScore.value}</span></Tile>}
-            {best !== null && <Tile label="Best price now">{formatPrice(best, currency)}</Tile>}
+            {best !== null && (
+              <Tile label="Best price now">
+                {formatPrice(best, currency)}
+                {bestOffer?.availability === "out_of_stock" && (
+                  <span className="block text-xs font-semibold text-secondary">Out of stock everywhere</span>
+                )}
+              </Tile>
+            )}
             {change !== null && since && (
               <Tile label={`Since first check (${since.days} ${since.days === 1 ? "day" : "days"})`}>
                 {change === 0 ? "No change" : `${change < 0 ? "\u2212" : "+"}${formatPrice(Math.abs(change), since.currency)}`}

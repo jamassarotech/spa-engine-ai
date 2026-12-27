@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/utils/formatPrice";
 import { formatRelativeTime } from "@/lib/utils/formatDate";
 
 /**
- * A Product on a Category page: image, Brand, name, the lowest stored price and how many
+ * A Product on a Category page: image, Brand, name, the best Offer's price and how many
  * Vendors list it. Each part shows only when there is data; nothing is invented.
  */
 export function ProductCard({ product }: { product: CategoryProduct }) {
@@ -53,6 +53,9 @@ export function ProductCard({ product }: { product: CategoryProduct }) {
           <span className="text-sm text-[color:var(--cat-muted)]">
             best of {best.stores} {best.stores === 1 ? "store" : "stores"}
           </span>
+          {best.availability === "out_of_stock" && (
+            <span className="block mt-1 text-xs font-semibold text-[color:var(--cat-muted)]">Out of stock</span>
+          )}
           <span className="block mt-1 text-xs text-[color:var(--cat-muted)]">
             Price checked {formatRelativeTime(best.checkedAt)}
           </span>
